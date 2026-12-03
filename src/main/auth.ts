@@ -34,6 +34,7 @@ import {
   type DeviceCodeInfo
 } from './auth-protocol.js';
 import { accountCacheKey } from './account-identity.js';
+import { mainLanguage } from './i18n.js';
 import { readJson, writeJsonAtomic } from './persistence.js';
 import {
   parseXboxPrivileges,
@@ -601,7 +602,7 @@ export class AuthManager {
     });
 
     try {
-      await shell.openExternal(buildAuthorizeUrl(state));
+      await shell.openExternal(buildAuthorizeUrl(state, mainLanguage()));
     } catch {
       this.pendingState = null;
       this.setState({

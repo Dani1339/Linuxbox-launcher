@@ -886,8 +886,14 @@ Prioridad sugerida:
 9. Empaquetado AppImage y prueba de instalación/desinstalación. El `appId` es
    `org.linuxbox.launcher`, el ejecutable `linuxbox-launcher` y el perfil de
    usuario `linuxbox-launcher`, independientes de Nexus/Xodus.
-10. Passkeys/Windows Hello: probar el flujo de código de dispositivo con una
-    cuenta real y documentar el fallback de pegado de URL.
+10. **Passkeys/Windows Hello: resuelto (2026-12-04).** El flujo de código de
+    dispositivo se verificó contra el endpoint real y se completó un login real
+    con la cuenta `Danieltecno200` en un perfil temporal: la sesión quedó en
+    `signed-in`, `account.v1` se escribió con modo `0600` y el perfil temporal se
+    eliminó después. La UI prioriza el navegador, permite pasar al método manual
+    desde la pantalla de espera y la página de Microsoft sigue el idioma de la
+    interfaz. Tests de la URL y del fallback añadidos; el fallback está
+    documentado en el README. La sesión real del usuario no se tocó.
 
 ## 11. Decisiones y trampas
 

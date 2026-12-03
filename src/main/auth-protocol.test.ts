@@ -30,6 +30,12 @@ describe('buildAuthorizeUrl', () => {
       'service::user.auth.xboxlive.com::MBI_SSL'
     );
     expect(url.searchParams.get('state')).toBe('state-123');
+    expect(url.searchParams.get('locale')).toBe('es');
+  });
+
+  it('uses the selected interface language for the Microsoft page', () => {
+    const url = new URL(buildAuthorizeUrl('state-123', 'en'));
+    expect(url.searchParams.get('locale')).toBe('en');
   });
 });
 

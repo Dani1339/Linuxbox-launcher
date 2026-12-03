@@ -113,6 +113,23 @@ export function AuthDialog({
     }
   };
 
+  const switchToManualLogin = async (): Promise<void> => {
+    setBusy(true);
+    setLocalError(null);
+    try {
+      await api.cancelLogin();
+      await api.loginWithBrowser();
+    } catch {
+      setLocalError(
+        t(
+          'No se pudo abrir el navegador. Comprueba tu navegador predeterminado e inténtalo de nuevo.'
+        )
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submitBrowser = async (
     event: FormEvent<HTMLFormElement>
   ): Promise<void> => {
@@ -276,6 +293,15 @@ export function AuthDialog({
               >
                 <ExternalLink size={14} />
                 {t('Abrir de nuevo')}
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--small"
+                onClick={() => void switchToManualLogin()}
+                disabled={busy}
+              >
+                <Globe2 size={14} />
+                {t('Usar método manual')}
               </button>
               <button type="button" className="btn btn--ghost btn--small" onClick={close}>
                 {t('Cancelar')}

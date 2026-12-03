@@ -54,6 +54,33 @@ npm run build
 npm start
 ```
 
+## Sign-in and passkeys
+
+The recommended path is **Sign in with the browser** (device code). Linuxbox
+shows a short code, copies it to the clipboard, and opens
+`microsoft.com/link` in your default browser:
+
+1. Enter the code and sign in with your Microsoft account.
+2. Use a passkey, Windows Hello, PIN, or security key in that browser.
+3. If the browser is on another device, complete the code there; Linuxbox keeps
+   polling for up to 15 minutes.
+
+The embedded Microsoft window cannot display some platform-authenticator
+dialogs on Linux. If it rejects a passkey, choose **Sign in another way** or
+close it and use the browser flow instead.
+
+If the device-code flow is unavailable, use **Manual method: paste redirect
+URL**:
+
+1. Open the Microsoft sign-in page from Linuxbox.
+2. Complete sign-in. The browser ends on
+   `login.live.com/oauth20_desktop.srf#...`.
+3. Copy the complete final address and paste it into Linuxbox.
+
+That address contains a short-lived access token. Paste it only into Linuxbox,
+never share it, and close the browser tab afterwards. Linuxbox never receives
+your password; the device-code and manual flows only return OAuth tokens.
+
 ## Tested games
 
 These are the configurations verified by the maintainers. Other Store titles

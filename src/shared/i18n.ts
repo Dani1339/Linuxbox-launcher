@@ -283,6 +283,8 @@ const EN: Record<string, string> = {
   '{count} elemento': '{count} item',
   '{count} título': '{count} title',
 
+  'Usar método manual': 'Use manual method',
+
   // More main-process messages
   'La solicitud de instalación no es válida.':
     'The installation request is invalid.',

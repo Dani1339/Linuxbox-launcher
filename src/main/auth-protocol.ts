@@ -34,14 +34,17 @@ export const ALLOWED_AUTH_HOSTS = new Set([
   'sisu.xboxlive.com'
 ]);
 
-export function buildAuthorizeUrl(state?: string): string {
+export function buildAuthorizeUrl(
+  state?: string,
+  locale: 'en' | 'es' = 'es'
+): string {
   const url = new URL(AUTHORIZE_URL);
   url.searchParams.set('client_id', XBOX_CLIENT_ID);
   url.searchParams.set('redirect_uri', AUTH_REDIRECT_URI);
   url.searchParams.set('response_type', 'token');
   url.searchParams.set('display', 'touch');
   url.searchParams.set('scope', AUTH_SCOPE);
-  url.searchParams.set('locale', 'es');
+  url.searchParams.set('locale', locale);
   if (state) {
     url.searchParams.set('state', state);
   }
