@@ -237,9 +237,9 @@ Restricciones que no se deben romper:
 | Electron | 45.3.0 |
 | React / React DOM | 18.3.1 |
 | TypeScript | 5.7.2 |
-| Vite | 6.0.7 |
-| Vitest | 2.1.8 |
-| electron-builder | 25.1.8 |
+| Vite | 6.4.6 |
+| Vitest | 5.1.2 |
+| electron-builder | 26.18.1 |
 
 ```bash
 npm install         # el postinstall ejecuta install-electron (~130 MB)
@@ -249,6 +249,12 @@ npm run preview     # build + Electron producción
 npm run typecheck
 npm test
 ```
+
+`overrides` fija `tar@^8.1.2` y `minimatch@^11.0.10` para cerrar avisos
+transitivos de las herramientas de build (`npm audit` → 0). Verificado con
+tests, build y AppImage. `npm audit fix --force` había roto la combinación
+Vitest/Vite al dejar Vitest 5 con Vite 6.0.7; no repetirlo sin comprobar
+`npm run typecheck`, `npm test` y el empaquetado.
 
 Electron 45 ya no descarga su binario desde el `postinstall` del propio paquete
 de Electron; por eso el `postinstall` de este proyecto ejecuta
