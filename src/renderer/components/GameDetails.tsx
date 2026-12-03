@@ -1,6 +1,7 @@
 import { Download, Info, Play, X } from 'lucide-react';
 import type { Game } from '../data/catalog';
 import { Modal } from './Modal';
+import { useI18n } from '../lib/i18n';
 
 interface GameDetailsProps {
   game: Game;
@@ -9,15 +10,22 @@ interface GameDetailsProps {
 }
 
 export function GameDetails({ game, onClose, onNotify }: GameDetailsProps) {
+  const { t } = useI18n();
   const primaryAction = (): void => {
     if (game.installed) {
       onNotify(
-        `El motor de juegos todavía no está conectado. ${game.title} se lanzará desde aquí en la siguiente fase.`
+        t(
+          'El motor de juegos todavía no está conectado. {title} se lanzará desde aquí en la siguiente fase.',
+          { title: game.title }
+        )
       );
       return;
     }
     onNotify(
-      `La compra e instalación desde la tienda llegarán más adelante. La ficha de ${game.title} ya está lista.`
+      t(
+        'La compra e instalación desde la tienda llegarán más adelante. La ficha de {title} ya está lista.',
+        { title: game.title }
+      )
     );
   };
 
@@ -32,7 +40,7 @@ export function GameDetails({ game, onClose, onNotify }: GameDetailsProps) {
         type="button"
         className="modal__close"
         onClick={onClose}
-        aria-label="Cerrar ficha"
+        aria-label={t('Cerrar ficha')}
         data-autofocus
       >
         <X size={18} />
@@ -40,7 +48,7 @@ export function GameDetails({ game, onClose, onNotify }: GameDetailsProps) {
 
       <div className="game-modal__layout">
         <div className="game-modal__media">
-          <img src={game.cover} alt={`Portada de ${game.title}`} />
+          <img src={game.cover} alt={t('Portada de {title}', { title: game.title })} />
           <div className="game-modal__media-shade" />
           <span className="game-modal__media-price">{game.price}</span>
         </div>
@@ -60,7 +68,7 @@ export function GameDetails({ game, onClose, onNotify }: GameDetailsProps) {
               </span>
             ) : null}
             {game.installed ? (
-              <span className="chip chip--installed">Instalado</span>
+              <span className="chip chip--installed">{t('Instalado')}</span>
             ) : null}
           </div>
 
@@ -76,15 +84,15 @@ export function GameDetails({ game, onClose, onNotify }: GameDetailsProps) {
 
           <dl className="game-modal__facts">
             <div>
-              <dt>Estudio</dt>
+              <dt>{t('Estudio')}</dt>
               <dd>{game.publisher}</dd>
             </div>
             <div>
-              <dt>Lanzamiento</dt>
+              <dt>{t('Fecha de lanzamiento')}</dt>
               <dd>{game.released}</dd>
             </div>
             <div>
-              <dt>Tamaño</dt>
+              <dt>{t('Tamaño')}</dt>
               <dd>{game.size}</dd>
             </div>
           </dl>
@@ -100,17 +108,18 @@ export function GameDetails({ game, onClose, onNotify }: GameDetailsProps) {
               ) : (
                 <Download size={16} />
               )}
-              {game.installed ? 'Jugar' : 'Instalar'}
+              {game.installed ? t('Jugar') : t('Instalar')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={onClose}>
-              Cerrar
+              {t('Cerrar')}
             </button>
           </div>
 
           <p className="game-modal__note">
             <Info size={14} aria-hidden="true" />
-            El motor de juegos se conectará en la siguiente fase. Esta ficha ya
-            está preparada para los datos reales de la tienda.
+            {t(
+              'El motor de juegos se conectará en la siguiente fase. Esta ficha ya está preparada para los datos reales de la tienda.'
+            )}
           </p>
         </div>
       </div>

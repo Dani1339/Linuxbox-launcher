@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Page } from '../shared/types';
+import {
+  DEFAULT_LANGUAGE,
+  translate,
+  type Language
+} from '../shared/i18n';
 import type { Game } from './data/catalog';
+import { I18nProvider } from './lib/i18n';
 import { useSnapshot } from './lib/useSnapshot';
 import { AuthDialog } from './components/AuthDialog';
 import { GameDetails } from './components/GameDetails';
@@ -47,12 +53,18 @@ export function App() {
   const closeGame = useCallback(() => setSelectedGame(null), []);
 
   const reduceMotion = snapshot?.settings.reduceMotion ?? false;
+  const language: Language =
+    snapshot?.settings.language ?? DEFAULT_LANGUAGE;
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduceMotion
       ? 'true'
       : 'false';
   }, [reduceMotion]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   useEffect(() => {
     if (authOpen) {
@@ -72,12 +84,14 @@ export function App() {
     ) {
       authDialogWasOpen.current = false;
       notify(
-        `Sesión iniciada como ${snapshot.auth.profile?.gamertag ?? 'tu cuenta de Xbox'}.`,
+        translate(language, 'Sesión iniciada como {gamertag}.', {
+          gamertag: snapshot.auth.profile?.gamertag ?? 'Xbox'
+        }),
         'success'
       );
     }
     previousAuthStatus.current = status;
-  }, [snapshot, notify]);
+  }, [snapshot, notify, language]);
 
   useEffect(() => {
     const error = snapshot?.launchErrors[0];
@@ -89,8 +103,14 @@ export function App() {
       return;
     }
     seenLaunchError.current = key;
-    notify(`No se pudo iniciar ${error.title}: ${error.message}`, 'error');
-  }, [snapshot, notify]);
+    notify(
+      translate(language, 'No se pudo iniciar {title}: {message}', {
+        title: error.title,
+        message: translate(language, error.message)
+      }),
+      'error'
+    );
+  }, [snapshot, notify, language]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -104,7 +124,7 @@ export function App() {
         <span className="splash__mark">
           <LinuxboxMark size={40} />
         </span>
-        <p>Preparando Linuxbox</p>
+        <p>{translate(language, 'Preparando Linuxbox')}</p>
         <span className="splash__bar" aria-hidden="true">
           <span />
         </span>
@@ -121,8 +141,9 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
-      <Titlebar page={page} version={snapshot.appVersion} />
+    <I18nProvider language={language}>
+      <div className="app-shell">
+        <Titlebar page={page} version={snapshot.appVersion} />
 
       <div className="app-body">
         <Rail
@@ -201,7 +222,8 @@ export function App() {
         />
       ) : null}
 
-      <Toast toast={toast} onDismiss={dismissToast} />
-    </div>
+        <Toast toast={toast} onDismiss={dismissToast} />
+      </div>
+    </I18nProvider>
   );
 }

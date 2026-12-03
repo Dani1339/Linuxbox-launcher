@@ -1,6 +1,14 @@
 import type { InstallStatus } from '../../shared/types';
+import {
+  localeFor,
+  translate,
+  type Language
+} from '../../shared/i18n';
 
-export function formatBytes(value: number | undefined): string {
+export function formatBytes(
+  value: number | undefined,
+  language: Language = 'es'
+): string {
   if (!value || !Number.isFinite(value) || value <= 0) {
     return '—';
   }
@@ -11,71 +19,79 @@ export function formatBytes(value: number | undefined): string {
     size /= 1000;
     unit += 1;
   }
-  return `${new Intl.NumberFormat('es-ES', {
+  return `${new Intl.NumberFormat(localeFor(language), {
     maximumFractionDigits: size >= 100 ? 0 : 1
   }).format(size)} ${units[unit]}`;
 }
 
-export function installStatusLabel(status: InstallStatus): string {
+export function installStatusLabel(
+  status: InstallStatus,
+  language: Language = 'es'
+): string {
   switch (status) {
     case 'queued':
-      return 'En cola';
+      return translate(language, 'En cola');
     case 'resolving':
-      return 'Resolviendo paquete';
+      return translate(language, 'Resolviendo paquete');
     case 'downloading':
-      return 'Descargando';
+      return translate(language, 'Descargando');
     case 'paused':
-      return 'En pausa';
+      return translate(language, 'En pausa');
     case 'installing':
-      return 'Instalando';
+      return translate(language, 'Instalando');
     case 'downloaded':
-      return 'Paquete descargado';
+      return translate(language, 'Paquete descargado');
     case 'installed':
-      return 'Instalado';
+      return translate(language, 'Instalado');
     case 'cancelled':
-      return 'Cancelado';
+      return translate(language, 'Cancelado');
     case 'error':
-      return 'Error';
+      return translate(language, 'Error');
     default:
-      return 'En cola';
+      return translate(language, 'En cola');
   }
 }
 
-export function phaseLabel(phase: string | undefined): string | undefined {
+export function phaseLabel(
+  phase: string | undefined,
+  language: Language = 'es'
+): string | undefined {
   if (!phase) {
     return undefined;
   }
   switch (phase) {
     case 'initializing':
-      return 'Inicializando';
+      return translate(language, 'Inicializando');
     case 'metadata':
-      return 'Preparando paquete';
+      return translate(language, 'Preparando paquete');
     case 'downloading':
-      return 'Descargando';
+      return translate(language, 'Descargando');
     case 'extracting':
-      return 'Extrayendo';
+      return translate(language, 'Extrayendo');
     case 'installing':
-      return 'Instalando';
+      return translate(language, 'Instalando');
     case 'finalizing':
-      return 'Finalizando';
+      return translate(language, 'Finalizando');
     case 'verifying':
-      return 'Verificando';
+      return translate(language, 'Verificando');
     case 'complete':
-      return 'Completado';
+      return translate(language, 'Completado');
     case 'error':
-      return 'Error';
+      return translate(language, 'Error');
     default:
       return phase;
   }
 }
 
-const relativeTime = new Intl.RelativeTimeFormat('es', {
-  numeric: 'auto'
-});
+const relativeTime = {
+  en: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }),
+  es: new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
+};
 
 /** Compact label for the last time a game was launched from Linuxbox. */
 export function formatLastPlayed(
   value: string | undefined,
+  language: Language = 'es',
   now = Date.now()
 ): string | undefined {
   if (!value) {
@@ -88,34 +104,43 @@ export function formatLastPlayed(
   const difference = date.getTime() - now;
   const absolute = Math.abs(difference);
   if (absolute < 60_000) {
-    return 'Ahora mismo';
+    return translate(language, 'Ahora mismo');
   }
   if (absolute < 3_600_000) {
-    return relativeTime.format(Math.round(difference / 60_000), 'minute');
+    return relativeTime[language].format(
+      Math.round(difference / 60_000),
+      'minute'
+    );
   }
   if (absolute < 86_400_000) {
-    return relativeTime.format(Math.round(difference / 3_600_000), 'hour');
+    return relativeTime[language].format(
+      Math.round(difference / 3_600_000),
+      'hour'
+    );
   }
   if (absolute < 7 * 86_400_000) {
-    return relativeTime.format(
+    return relativeTime[language].format(
       Math.round(difference / 86_400_000),
       'day'
     );
   }
   const currentYear = new Date(now).getFullYear();
-  return date.toLocaleDateString('es-ES', {
+  return date.toLocaleDateString(localeFor(language), {
     day: 'numeric',
     month: 'short',
     year: date.getFullYear() === currentYear ? undefined : 'numeric'
   });
 }
 
-export function formatGamerscore(value: string | undefined): string {
+export function formatGamerscore(
+  value: string | undefined,
+  language: Language = 'es'
+): string {
   const score = Number(value);
   if (!Number.isFinite(score)) {
     return '0';
   }
-  return new Intl.NumberFormat('es-ES').format(score);
+  return new Intl.NumberFormat(localeFor(language)).format(score);
 }
 
 export function initials(name: string): string {

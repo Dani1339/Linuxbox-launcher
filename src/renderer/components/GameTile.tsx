@@ -1,4 +1,5 @@
 import type { Game } from '../data/catalog';
+import { useI18n } from '../lib/i18n';
 
 interface GameTileProps {
   game: Game;
@@ -7,12 +8,13 @@ interface GameTileProps {
 }
 
 export function GameTile({ game, variant = 'square', onOpen }: GameTileProps) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       className={`game-tile game-tile--${variant}`}
       onClick={() => onOpen(game)}
-      aria-label={`Abrir ficha de ${game.title}`}
+      aria-label={t('Abrir ficha de {title}', { title: game.title })}
     >
       <span className="game-tile__art">
         <img src={game.cover} alt="" loading="lazy" />

@@ -48,6 +48,48 @@ export function normalizeProductId(value: unknown): string | null {
   return /^[A-Z0-9]{12}$/.test(id) ? id : null;
 }
 
+/** Accept a bare BigID or a Microsoft Store/Xbox product URL. */
+export function parseLibraryProductId(value: unknown): string | null {
+  const raw = asString(value);
+  if (!raw) {
+    return null;
+  }
+  const direct = normalizeProductId(raw);
+  if (direct) {
+    return direct;
+  }
+  if (!/^https?:\/\//i.test(raw)) {
+    return null;
+  }
+  const query = raw.match(
+    /[?&](?:productId|storeId|bigId)=([A-Z0-9]{12})(?:&|$)/i
+  );
+  if (query) {
+    return normalizeProductId(query[1]);
+  }
+  const path =
+    raw.match(/\/(?:detail|store\/[^/?#]+)\/([A-Z0-9]{12})(?:[/?#]|$)/i) ??
+    raw.match(/\/([A-Z0-9]{12})(?:[/?#]|$)/i);
+  return path ? normalizeProductId(path[1]) : null;
+}
+
+/** Merge the automatically fetched library with local manual additions. */
+export function mergeLibraryGames(
+  fetched: LibraryGame[],
+  manual: LibraryGame[]
+): LibraryGame[] {
+  const merged = new Map<string, LibraryGame>();
+  for (const game of fetched) {
+    merged.set(game.productId, game);
+  }
+  for (const game of manual) {
+    if (!merged.has(game.productId)) {
+      merged.set(game.productId, game);
+    }
+  }
+  return sortLibraryGames([...merged.values()]);
+}
+
 function isDeadEntitlement(item: Record<string, unknown>): boolean {
   if (field(item, ['isTrial', 'IsTrial']) === true) {
     return true;

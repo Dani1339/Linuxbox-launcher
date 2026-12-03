@@ -25,6 +25,7 @@ import {
   installStatusLabel,
   phaseLabel
 } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 import { PageHeader } from '../components/PageHeader';
 import { UninstallDialog } from '../components/UninstallDialog';
 
@@ -33,6 +34,14 @@ interface DownloadsPageProps {
   runningGames: RunningGame[];
   libraryGames: LibraryGame[];
   onNotify: (message: string, kind?: 'info' | 'success' | 'error') => void;
+}
+
+function cleanError(reason: unknown): string {
+  const message = reason instanceof Error ? reason.message : '';
+  return message.replace(
+    /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
+    ''
+  );
 }
 
 function statusClass(status: InstallJob['status']): string {
@@ -71,6 +80,7 @@ export function DownloadsPage({
   libraryGames,
   onNotify
 }: DownloadsPageProps) {
+  const { t, language } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [uninstallJob, setUninstallJob] = useState<InstallJob | null>(null);
@@ -101,12 +111,13 @@ export function DownloadsPage({
   const progress = active ? jobProgress(active) : 0;
   const downloadedLabel = active
     ? active.totalBytes
-      ? `${formatBytes(active.downloadedBytes)} de ${formatBytes(
-          active.totalBytes
+      ? `${formatBytes(active.downloadedBytes, language)} / ${formatBytes(
+          active.totalBytes,
+          language
         )}`
       : active.downloadedBytes
-        ? formatBytes(active.downloadedBytes)
-        : 'Pendiente de calcular'
+        ? formatBytes(active.downloadedBytes, language)
+        : t('Pendiente de calcular')
     : '';
 
   const run = async (
@@ -117,19 +128,23 @@ export function DownloadsPage({
     try {
       if (action === 'pause') {
         await api.pauseInstall(job.id);
-        onNotify(`Descarga de ${job.title} en pausa.`, 'info');
+        onNotify(
+          t('Descarga de {title} en pausa.', { title: job.title }),
+          'info'
+        );
       } else if (action === 'resume') {
         await api.resumeInstall(job.id);
-        onNotify(`Reanudando ${job.title}.`, 'info');
+        onNotify(t('Reanudando {title}.', { title: job.title }), 'info');
       } else {
         await api.cancelInstall(job.id);
-        onNotify(`Descarga de ${job.title} cancelada.`, 'success');
+        onNotify(
+          t('Descarga de {title} cancelada.', { title: job.title }),
+          'success'
+        );
       }
     } catch (reason) {
       onNotify(
-        reason instanceof Error
-          ? reason.message
-          : 'No se pudo actualizar la descarga.',
+        t(cleanError(reason) || 'No se pudo actualizar la descarga.'),
         'error'
       );
     } finally {
@@ -140,7 +155,7 @@ export function DownloadsPage({
   const openFolder = async (job: InstallJob): Promise<void> => {
     const ok = await api.openInstallFolder(job.id);
     if (!ok) {
-      onNotify('No se pudo abrir la carpeta de instalación.', 'error');
+      onNotify(t('No se pudo abrir la carpeta de instalación.'), 'error');
     }
   };
 
@@ -149,14 +164,14 @@ export function DownloadsPage({
     try {
       await api.clearCompletedInstalls();
       onNotify(
-        'Descargas completadas limpiadas. Los juegos siguen instalados en la Biblioteca.',
+        t(
+          'Descargas completadas limpiadas. Los juegos siguen instalados en la Biblioteca.'
+        ),
         'success'
       );
     } catch (reason) {
       onNotify(
-        reason instanceof Error
-          ? reason.message
-          : 'No se pudo limpiar la cola de descargas.',
+        t(cleanError(reason) || 'No se pudo limpiar la cola de descargas.'),
         'error'
       );
     } finally {
@@ -186,17 +201,22 @@ export function DownloadsPage({
     try {
       const running = await api.launchGame(job.productId);
       onNotify(
-        `Iniciando ${job.title} con ${running.protonName}.`,
+        t('Iniciando {title} con {proton}.', {
+          title: job.title,
+          proton: running.protonName
+        }),
         'success'
       );
     } catch (reason) {
       onNotify(
         reason instanceof Error
-          ? reason.message.replace(
-              /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
-              ''
+          ? t(
+              reason.message.replace(
+                /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
+                ''
+              )
             )
-          : 'No se pudo iniciar el juego.',
+          : t('No se pudo iniciar el juego.'),
         'error'
       );
     } finally {
@@ -208,9 +228,9 @@ export function DownloadsPage({
     setBusyId(job.id);
     try {
       await api.stopGame(job.productId);
-      onNotify(`Deteniendo ${job.title}…`, 'info');
+      onNotify(t('Deteniendo {title}…', { title: job.title }), 'info');
     } catch {
-      onNotify('No se pudo detener el juego.', 'error');
+      onNotify(t('No se pudo detener el juego.'), 'error');
     } finally {
       setBusyId(null);
     }
@@ -219,16 +239,20 @@ export function DownloadsPage({
   return (
     <div className="page downloads-page">
       <PageHeader
-        title="Descargas"
-        subtitle="Descarga y preparación de los paquetes de Microsoft Store."
+        title={t('Descargas')}
+        subtitle={t('Descarga y preparación de los paquetes de Microsoft Store.')}
         aside={
           <div className="downloads-head-actions">
             <span>
               {activeCount > 0
-                ? `${activeCount} ${activeCount === 1 ? 'activa' : 'activas'}`
+                ? activeCount === 1
+                  ? t('{count} activa', { count: activeCount })
+                  : t('{count} activas', { count: activeCount })
                 : visible.length > 0
-                  ? `${visible.length} trabajos`
-                  : 'Sin descargas'}
+                  ? visible.length === 1
+                    ? t('{count} trabajo', { count: visible.length })
+                    : t('{count} trabajos', { count: visible.length })
+                  : t('Sin descargas')}
             </span>
             {completedCount > 0 ? (
               <button
@@ -236,14 +260,16 @@ export function DownloadsPage({
                 className="btn btn--ghost btn--small"
                 onClick={() => void clearCompleted()}
                 disabled={clearing}
-                title="Oculta de Descargas las instalaciones completadas. No desinstala ni borra archivos."
+                title={t(
+                  'Oculta de Descargas las instalaciones completadas. No desinstala ni borra archivos.'
+                )}
               >
                 {clearing ? (
                   <span className="spinner spinner--small" aria-hidden="true" />
                 ) : (
                   <ListX size={13} aria-hidden="true" />
                 )}
-                {clearing ? 'Limpiando…' : 'Limpiar completados'}
+                {clearing ? t('Limpiando…') : t('Limpiar completados')}
               </button>
             ) : null}
           </div>
@@ -255,13 +281,17 @@ export function DownloadsPage({
           <HardDrive size={28} strokeWidth={1.5} aria-hidden="true" />
           <h2>
             {hasHiddenCompleted
-              ? 'No hay descargas pendientes'
-              : 'No hay instalaciones preparadas'}
+              ? t('No hay descargas pendientes')
+              : t('No hay instalaciones preparadas')}
           </h2>
           <p>
             {hasHiddenCompleted
-              ? 'Las instalaciones completadas se han ocultado de esta página. Tus juegos siguen disponibles en la Biblioteca.'
-              : 'Abre tu Biblioteca y pulsa Instalar en un juego para elegir el disco y la carpeta de destino. La descarga aparecerá aquí.'}
+              ? t(
+                  'Las instalaciones completadas se han ocultado de esta página. Tus juegos siguen disponibles en la Biblioteca.'
+                )
+              : t(
+                  'Abre tu Biblioteca y pulsa Instalar en un juego para elegir el disco y la carpeta de destino. La descarga aparecerá aquí.'
+                )}
           </p>
         </div>
       ) : (
@@ -287,16 +317,19 @@ export function DownloadsPage({
                 <div>
                   <p className="download-panel__reason">
                     {active.kind === 'addon'
-                      ? `Complemento de ${
-                          parentTitle(active) ?? active.parentProductId ?? 'un juego'
-                        }`
-                      : 'Paquete de Microsoft Store'}
+                      ? t('Complemento de {title}', {
+                          title:
+                            parentTitle(active) ??
+                            active.parentProductId ??
+                            t('un juego')
+                        })
+                      : t('Paquete de Microsoft Store')}
                   </p>
                   <h2 id="download-title">{active.title}</h2>
                 </div>
                 <div className="download-panel__statuses">
                   {active.backend === 'xodus' ? (
-                    <span className="download-backend">Backend Xodus</span>
+                    <span className="download-backend">{t('Backend Xodus')}</span>
                   ) : null}
                   <span
                     className={`download-status download-status--${statusClass(
@@ -304,7 +337,7 @@ export function DownloadsPage({
                     )}`}
                   >
                     <span aria-hidden="true" />
-                    {installStatusLabel(active.status)}
+                    {installStatusLabel(active.status, language)}
                   </span>
                 </div>
               </div>
@@ -320,7 +353,7 @@ export function DownloadsPage({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress)}
-                aria-label={`Progreso de ${active.title}`}
+                aria-label={t('Progreso de {title}', { title: active.title })}
               >
                 <span
                   className="download-progress__fill"
@@ -335,28 +368,29 @@ export function DownloadsPage({
                 active.speedBytesPerSecond > 0 ? (
                   <span>
                     <Download size={12} aria-hidden="true" />
-                    {formatBytes(active.speedBytesPerSecond)}/s
+                    {formatBytes(active.speedBytesPerSecond, language)}/s
                   </span>
                 ) : null}
                 <span>
                   <Info size={12} aria-hidden="true" />
-                  {phaseLabel(active.phase) ??
+                  {phaseLabel(active.phase, language) ??
                     active.packageFormat ??
-                    'Paquete de PC'}
+                    t('Paquete de PC')}
                 </span>
               </div>
 
               {active.status === 'downloaded' && active.licensePending ? (
                 <div className="inline-alert" role="status">
                   <AlertTriangle size={14} aria-hidden="true" />
-                  Paquete descargado. La instalación queda pendiente de la
-                  licencia de dispositivo de Microsoft Store (EKB).
+                  {t(
+                    'Paquete descargado. La instalación queda pendiente de la licencia de dispositivo de Microsoft Store (EKB).'
+                  )}
                 </div>
               ) : null}
 
               {active.status === 'error' && active.error ? (
                 <div className="inline-alert" role="alert">
-                  {active.error}
+                  {t(active.error)}
                 </div>
               ) : null}
 
@@ -364,17 +398,17 @@ export function DownloadsPage({
                 {active.status === 'installed' ? (
                   <span className="download-complete">
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    Instalación completada
+                    {t('Instalación completada')}
                   </span>
                 ) : active.status === 'downloaded' ? (
                   <span className="download-complete">
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    Paquete listo en disco
+                    {t('Paquete listo en disco')}
                   </span>
                 ) : active.status === 'error' ? (
                   <span className="download-error">
                     <AlertTriangle size={15} aria-hidden="true" />
-                    Descarga interrumpida
+                    {t('Descarga interrumpida')}
                   </span>
                 ) : active.status === 'paused' ? (
                   <button
@@ -384,7 +418,7 @@ export function DownloadsPage({
                     disabled={busyId === active.id}
                   >
                     <Play size={14} fill="currentColor" />
-                    Reanudar
+                    {t('Reanudar')}
                   </button>
                 ) : active.status === 'resolving' ||
                   active.status === 'downloading' ||
@@ -397,7 +431,7 @@ export function DownloadsPage({
                     disabled={busyId === active.id || active.status === 'queued'}
                   >
                     <Pause size={14} />
-                    Pausar
+                    {t('Pausar')}
                   </button>
                 ) : null}
 
@@ -405,7 +439,7 @@ export function DownloadsPage({
                   active.kind === 'addon' ? (
                     <span className="download-complete">
                       <CheckCircle2 size={15} aria-hidden="true" />
-                      Complemento instalado
+                      {t('Complemento instalado')}
                     </span>
                   ) : runningFor(active) ? (
                     <button
@@ -415,12 +449,12 @@ export function DownloadsPage({
                       disabled={busyId === active.id}
                     >
                       <Square size={13} fill="currentColor" />
-                      Detener
+                      {t('Detener')}
                     </button>
                   ) : unsupported(active) ? (
                     <span className="download-error">
                       <AlertTriangle size={14} aria-hidden="true" />
-                      No compatible
+                      {t('No compatible')}
                     </span>
                   ) : (
                     <button
@@ -430,7 +464,7 @@ export function DownloadsPage({
                       disabled={busyId === active.id}
                     >
                       <Play size={14} fill="currentColor" />
-                      Jugar
+                      {t('Jugar')}
                     </button>
                   )
                 ) : null}
@@ -443,7 +477,7 @@ export function DownloadsPage({
                     disabled={busyId === active.id}
                   >
                     <RotateCcw size={14} />
-                    Reintentar
+                    {t('Reintentar')}
                   </button>
                 ) : null}
 
@@ -453,7 +487,7 @@ export function DownloadsPage({
                   onClick={() => void openFolder(active)}
                 >
                   <FolderOpen size={14} />
-                  Abrir carpeta
+                  {t('Abrir carpeta')}
                 </button>
 
                 {active.status === 'installed' ? (
@@ -466,12 +500,12 @@ export function DownloadsPage({
                     }
                     title={
                       runningFor(active)
-                        ? 'Detén el juego antes de desinstalarlo.'
+                        ? t('Detén el juego antes de desinstalarlo.')
                         : undefined
                     }
                   >
                     <Trash2 size={14} />
-                    Desinstalar
+                    {t('Desinstalar')}
                   </button>
                 ) : null}
 
@@ -484,7 +518,7 @@ export function DownloadsPage({
                     disabled={busyId === active.id}
                   >
                     <X size={14} />
-                    Cancelar
+                    {t('Cancelar')}
                   </button>
                 ) : null}
               </div>
@@ -494,8 +528,12 @@ export function DownloadsPage({
           {queued.length > 0 ? (
             <section className="downloads-section" aria-labelledby="queue-title">
               <div className="downloads-section__head">
-                <h2 id="queue-title">Cola de instalación</h2>
-                <span>{queued.length} elementos</span>
+                <h2 id="queue-title">{t('Cola de instalación')}</h2>
+                <span>
+                  {queued.length === 1
+                    ? t('{count} elemento', { count: queued.length })
+                    : t('{count} elementos', { count: queued.length })}
+                </span>
               </div>
               {queued.map((job) => (
                 <article className="queue-row" key={job.id}>
@@ -522,13 +560,13 @@ export function DownloadsPage({
                     job.status === 'installed' ? (
                       <CheckCircle2 size={14} aria-hidden="true" />
                     ) : null}
-                    {installStatusLabel(job.status)}
+                    {installStatusLabel(job.status, language)}
                   </span>
                   <div className="queue-row__actions">
                     {job.status === 'installed' ? (
                       job.kind === 'addon' ? (
                         <span className="download-complete">
-                          Complemento
+                          {t('Complemento')}
                         </span>
                       ) : runningFor(job) ? (
                         <button
@@ -538,10 +576,10 @@ export function DownloadsPage({
                           disabled={busyId === job.id}
                         >
                           <Square size={13} fill="currentColor" />
-                          Detener
+                          {t('Detener')}
                         </button>
                       ) : unsupported(job) ? (
-                        <span className="download-error">No compatible</span>
+                        <span className="download-error">{t('No compatible')}</span>
                       ) : (
                         <button
                           type="button"
@@ -550,7 +588,7 @@ export function DownloadsPage({
                           disabled={busyId === job.id}
                         >
                           <Play size={14} fill="currentColor" />
-                          Jugar
+                          {t('Jugar')}
                         </button>
                       )
                     ) : null}
@@ -560,7 +598,7 @@ export function DownloadsPage({
                       onClick={() => void openFolder(job)}
                     >
                       <FolderOpen size={14} />
-                      Abrir
+                      {t('Abrir')}
                     </button>
                     {job.status === 'installed' ? (
                       <button
@@ -572,12 +610,12 @@ export function DownloadsPage({
                         }
                         title={
                           runningFor(job)
-                            ? 'Detén el juego antes de desinstalarlo.'
+                            ? t('Detén el juego antes de desinstalarlo.')
                             : undefined
                         }
                       >
                         <Trash2 size={14} />
-                        Desinstalar
+                        {t('Desinstalar')}
                       </button>
                     ) : null}
                   </div>
@@ -591,11 +629,13 @@ export function DownloadsPage({
       <div className="demo-callout">
         <Info size={16} aria-hidden="true" />
         <p>
-          La descarga, licencia y extracción usan temporalmente el{' '}
-          <strong>backend local de Xodus</strong> (<code>xodus-cli streaming</code>).
-          Linuxbox no lee sus credenciales directamente. Esta dependencia debe
-          sustituirse por una implementación nativa antes de distribuir el
-          launcher; consulta el README.
+          {t(
+            'La descarga, licencia y extracción usan temporalmente el {backend} ({command}). Linuxbox no lee sus credenciales directamente. Esta dependencia debe sustituirse por una implementación nativa antes de distribuir el launcher; consulta el README.',
+            {
+              backend: t('Backend local de Xodus'),
+              command: 'xodus-cli streaming'
+            }
+          )}
         </p>
       </div>
 
@@ -607,8 +647,10 @@ export function DownloadsPage({
             setUninstallJob(null);
             onNotify(
               job.kind === 'addon'
-                ? `${job.title} desinstalado.`
-                : `${job.title} desinstalado. Los datos de Proton se conservaron.`,
+                ? t('{title} desinstalado.', { title: job.title })
+                : t('{title} desinstalado. Los datos de Proton se conservaron.', {
+                    title: job.title
+                  }),
               'success'
             );
           }}

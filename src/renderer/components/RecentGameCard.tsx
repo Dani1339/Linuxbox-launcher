@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Gamepad2, Play, Square } from 'lucide-react';
 import { formatLastPlayed } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 
 interface RecentGameCardProps {
   title: string;
@@ -27,12 +28,14 @@ export function RecentGameCard({
   onStop,
   onOpenLibrary
 }: RecentGameCardProps) {
+  const { t, language, locale } = useI18n();
   const [imageFailed, setImageFailed] = useState(false);
-  const played = formatLastPlayed(lastPlayedAt) ?? 'Jugado recientemente';
+  const played =
+    formatLastPlayed(lastPlayedAt, language) ?? t('Jugado recientemente');
   const date = new Date(lastPlayedAt);
   const exact = Number.isNaN(date.getTime())
     ? undefined
-    : date.toLocaleString('es-ES', {
+    : date.toLocaleString(locale, {
         dateStyle: 'medium',
         timeStyle: 'short'
       });
@@ -69,7 +72,7 @@ export function RecentGameCard({
             {title}
           </h3>
           <p className="recent-card__meta">
-            {developer ?? 'Instalado en Linuxbox'}
+            {developer ?? t('Instalado en Linuxbox')}
           </p>
         </div>
 
@@ -85,7 +88,7 @@ export function RecentGameCard({
             ) : (
               <Square size={12} fill="currentColor" aria-hidden="true" />
             )}
-            {busy ? 'Deteniendo…' : 'Detener'}
+            {busy ? t('Deteniendo…') : t('Detener')}
           </button>
         ) : installed ? (
           <button
@@ -99,7 +102,7 @@ export function RecentGameCard({
             ) : (
               <Play size={12} fill="currentColor" aria-hidden="true" />
             )}
-            {busy ? 'Iniciando…' : 'Jugar'}
+            {busy ? t('Iniciando…') : t('Jugar')}
           </button>
         ) : (
           <button
@@ -107,7 +110,7 @@ export function RecentGameCard({
             className="btn btn--ghost btn--small"
             onClick={onOpenLibrary}
           >
-            Biblioteca
+            {t('Biblioteca')}
           </button>
         )}
       </div>

@@ -1,5 +1,7 @@
 import { net } from 'electron';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
+import { promisify } from 'node:util';
 import type { LibraryGame, LibraryState } from '../shared/types.js';
 import type {
   AuthManager,
@@ -9,12 +11,17 @@ import type {
 import {
   collectProductIds,
   mapDisplayProduct,
+  mergeLibraryGames,
   normalizeProductId,
+  parseLibraryProductId,
   readContinuationToken,
   sortLibraryGames
 } from './library-parse.js';
 import { readJson, writeJsonAtomic } from './persistence.js';
 import { STORE_MARKET } from './store-market.js';
+import { findXodusCli } from './xodus-backend.js';
+
+const execFileAsync = promisify(execFile);
 
 const MARKET = STORE_MARKET;
 const LANGUAGE = 'en-US';
@@ -28,6 +35,26 @@ interface LibraryCacheFile {
   xuid: string;
   updatedAt: string;
   games: LibraryGame[];
+}
+
+interface ManualLibraryFile {
+  version: 1;
+  accounts: Record<
+    string,
+    {
+      updatedAt: string;
+      games: LibraryGame[];
+    }
+  >;
+}
+
+interface ResolvedPackage {
+  productId: string;
+  contentId: string;
+  title?: string;
+  downloadBytes?: number;
+  packageFormat?: string;
+  supported?: boolean;
 }
 
 interface LibraryAttemptResult {
@@ -60,6 +87,10 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
+}
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
 function authHeader(auth: Pick<XboxAuthContext, 'userHash' | 'xstsToken'>): string {
@@ -483,6 +514,58 @@ async function enrichProducts(productIds: string[]): Promise<LibraryGame[]> {
   return sortLibraryGames([...games.values()]);
 }
 
+async function resolveStorePackage(
+  productId: string
+): Promise<ResolvedPackage | null> {
+  const cli = await findXodusCli();
+  if (!cli) {
+    return null;
+  }
+  try {
+    const { stdout } = await execFileAsync(
+      cli,
+      ['resolve-package', productId, '--json', '--market', MARKET],
+      { timeout: 60_000, maxBuffer: 2_000_000, encoding: 'utf8' }
+    );
+    const payload = asRecord(JSON.parse(stdout) as unknown);
+    for (const raw of asArray(payload?.choices)) {
+      const choice = asRecord(raw);
+      if (!choice || choice.platform !== 'Windows.Desktop') {
+        continue;
+      }
+      if (choice.supported === false || choice.kind !== 'Game') {
+        continue;
+      }
+      const resolvedId = normalizeProductId(choice.productId);
+      const contentId = asString(choice.contentId);
+      if (!resolvedId || !contentId) {
+        continue;
+      }
+      return {
+        productId: resolvedId,
+        contentId,
+        title: asString(choice.title),
+        downloadBytes:
+          typeof choice.downloadBytes === 'number' &&
+          Number.isFinite(choice.downloadBytes) &&
+          choice.downloadBytes > 0
+            ? choice.downloadBytes
+            : undefined,
+        packageFormat: asString(choice.packageFormat),
+        supported: choice.supported !== false
+      };
+    }
+  } catch {
+    // The Display Catalog fallback can still resolve catalog-only products.
+  }
+  return null;
+}
+
+async function fetchDisplayGame(productId: string): Promise<LibraryGame | null> {
+  const games = await enrichProducts([productId]);
+  return games.find((game) => game.productId === productId) ?? games[0] ?? null;
+}
+
 function isCachedGame(value: unknown): value is LibraryGame {
   const game = asRecord(value);
   return Boolean(
@@ -507,6 +590,7 @@ function isCachedGame(value: unknown): value is LibraryGame {
             (id) =>
               typeof id === 'string' && normalizeProductId(id) === id
           ))) &&
+      (game.manual === undefined || typeof game.manual === 'boolean') &&
       game.kind === 'owned'
   );
 }
@@ -516,11 +600,15 @@ export class LibraryService {
   private accountXuid: string | null = null;
   private generation = 0;
   private refreshInFlight: Promise<LibraryState> | null = null;
+  private manualGames: LibraryGame[] = [];
+  private manualLoadedFor: string | null = null;
+  private manualLoadInFlight: Promise<void> | null = null;
 
   constructor(
     private readonly options: {
       auth: AuthManager;
       cacheFile: string;
+      manualFile: string;
       onChange: () => void;
       /** Temporary Xodus adapter fallback when the public Store token cannot
        * be used for Collections. */
@@ -546,6 +634,9 @@ export class LibraryService {
     this.accountXuid = xuid;
     this.generation += 1;
     this.refreshInFlight = null;
+    this.manualGames = [];
+    this.manualLoadedFor = null;
+    this.manualLoadInFlight = null;
     this.state = { status: 'loading', games: [] };
     this.emit();
     void this.loadCacheAndRefresh(xuid, this.generation);
@@ -555,6 +646,9 @@ export class LibraryService {
     this.generation += 1;
     this.accountXuid = null;
     this.refreshInFlight = null;
+    this.manualGames = [];
+    this.manualLoadedFor = null;
+    this.manualLoadInFlight = null;
     this.state = { status: 'signed-out', games: [] };
     this.emit();
     void fs.rm(this.options.cacheFile, { force: true }).catch(() => undefined);
@@ -581,6 +675,101 @@ export class LibraryService {
     }
   }
 
+  /** Add a Store product that Microsoft's automatic entitlement list omitted.
+   * The content license is still verified by the Xodus backend when launched. */
+  async addManualGame(rawProductId: string): Promise<LibraryGame> {
+    const xuid = this.accountXuid;
+    if (!xuid) {
+      throw new Error(
+        'Inicia sesión con Microsoft antes de añadir un juego a la biblioteca.'
+      );
+    }
+    const productId = parseLibraryProductId(rawProductId);
+    if (!productId) {
+      throw new Error(
+        'El ID del juego no es válido. Usa un ID de 12 caracteres o un enlace de Microsoft Store.'
+      );
+    }
+
+    await this.ensureManualLoaded(xuid);
+    const existing =
+      this.state.games.find((game) => game.productId === productId) ??
+      this.manualGames.find((game) => game.productId === productId);
+    if (existing) {
+      return existing;
+    }
+
+    const resolved = await resolveStorePackage(productId);
+    const resolvedId = resolved?.productId ?? productId;
+    const resolvedExisting =
+      this.state.games.find((game) => game.productId === resolvedId) ??
+      this.manualGames.find((game) => game.productId === resolvedId);
+    if (resolvedExisting) {
+      return resolvedExisting;
+    }
+
+    const catalogId = resolved?.productId ?? productId;
+    let game =
+      (await fetchDisplayGame(catalogId)) ??
+      (catalogId !== productId ? await fetchDisplayGame(productId) : null);
+
+    if (!game && resolved) {
+      game = {
+        id: resolved.productId,
+        productId: resolved.productId,
+        title: resolved.title ?? resolved.productId,
+        developer: 'Microsoft Store',
+        contentId: resolved.contentId,
+        sizeBytes: resolved.downloadBytes,
+        packageFormat: resolved.packageFormat,
+        installable: resolved.supported !== false,
+        kind: 'owned'
+      };
+    }
+    if (!game) {
+      throw new Error(
+        'Microsoft Store no devolvió información para ese juego. Comprueba el ID e inténtalo de nuevo.'
+      );
+    }
+    if (resolved) {
+      game = {
+        ...game,
+        id: resolved.productId,
+        productId: resolved.productId,
+        contentId: resolved.contentId,
+        sizeBytes: resolved.downloadBytes ?? game.sizeBytes,
+        packageFormat: resolved.packageFormat ?? game.packageFormat,
+        installable: game.installable ?? resolved.supported !== false
+      };
+    }
+    if (!game.contentId) {
+      throw new Error(
+        'Ese producto no tiene un paquete de PC instalable. Usa el ID del juego base de Microsoft Store.'
+      );
+    }
+
+    const manual: LibraryGame = { ...game, manual: true };
+    this.manualGames = sortLibraryGames([...this.manualGames, manual]);
+    await this.persistManual(xuid);
+
+    const updatedAt = new Date().toISOString();
+    const games = mergeLibraryGames(
+      this.state.games.filter((candidate) => !candidate.manual),
+      this.manualGames
+    );
+    this.state = {
+      ...this.state,
+      status: 'ready',
+      games,
+      updatedAt,
+      refreshing: false,
+      error: undefined
+    };
+    this.emit();
+    await this.writeCache(xuid, updatedAt, games);
+    return manual;
+  }
+
   private async doRefresh(
     xuid: string,
     generation: number
@@ -596,6 +785,7 @@ export class LibraryService {
     this.emit();
 
     try {
+      await this.ensureManualLoaded(xuid);
       const xboxAuth = this.options.auth.getXboxAuth();
       if (!xboxAuth) {
         this.state = { status: 'signed-out', games: [] };
@@ -686,7 +876,8 @@ export class LibraryService {
         );
       }
 
-      const games = ids.length > 0 ? await enrichProducts(ids) : [];
+      const fetched = ids.length > 0 ? await enrichProducts(ids) : [];
+      const games = mergeLibraryGames(fetched, this.manualGames);
       if (generation !== this.generation) {
         return this.state;
       }
@@ -706,16 +897,7 @@ export class LibraryService {
       };
       this.emit();
 
-      await writeJsonAtomic(
-        this.options.cacheFile,
-        {
-          version: 1,
-          xuid,
-          updatedAt,
-          games
-        } satisfies LibraryCacheFile,
-        0o600
-      ).catch(() => undefined);
+      await this.writeCache(xuid, updatedAt, games);
 
       return this.state;
     } catch (error) {
@@ -740,6 +922,67 @@ export class LibraryService {
     }
   }
 
+  private async ensureManualLoaded(xuid: string): Promise<void> {
+    if (this.manualLoadedFor === xuid) {
+      return;
+    }
+    if (this.manualLoadInFlight) {
+      await this.manualLoadInFlight;
+      if (this.manualLoadedFor === xuid) {
+        return;
+      }
+    }
+    const task = (async () => {
+      const file = await readJson<ManualLibraryFile>(this.options.manualFile);
+      if (this.accountXuid !== xuid) {
+        return;
+      }
+      const accounts = asRecord(file?.accounts);
+      const entry = asRecord(accounts?.[xuid]);
+      const games = asArray(entry?.games)
+        .filter(isCachedGame)
+        .filter((game) => game.manual === true);
+      this.manualGames = sortLibraryGames(games);
+      this.manualLoadedFor = xuid;
+    })();
+    this.manualLoadInFlight = task;
+    try {
+      await task;
+    } finally {
+      if (this.manualLoadInFlight === task) {
+        this.manualLoadInFlight = null;
+      }
+    }
+  }
+
+  private async persistManual(xuid: string): Promise<void> {
+    const current = await readJson<ManualLibraryFile>(this.options.manualFile);
+    const accounts = {
+      ...((asRecord(current?.accounts) ?? {}) as ManualLibraryFile['accounts'])
+    };
+    accounts[xuid] = {
+      updatedAt: new Date().toISOString(),
+      games: this.manualGames
+    };
+    await writeJsonAtomic(
+      this.options.manualFile,
+      { version: 1, accounts } satisfies ManualLibraryFile,
+      0o600
+    );
+  }
+
+  private async writeCache(
+    xuid: string,
+    updatedAt: string,
+    games: LibraryGame[]
+  ): Promise<void> {
+    await writeJsonAtomic(
+      this.options.cacheFile,
+      { version: 1, xuid, updatedAt, games } satisfies LibraryCacheFile,
+      0o600
+    ).catch(() => undefined);
+  }
+
   private markStoreAuthRequired(message: string): LibraryState {
     this.state = {
       status: this.state.games.length > 0 ? 'ready' : 'error',
@@ -757,6 +1000,7 @@ export class LibraryService {
     xuid: string,
     generation: number
   ): Promise<void> {
+    await this.ensureManualLoaded(xuid);
     const cache = await readJson<LibraryCacheFile>(this.options.cacheFile);
     if (generation !== this.generation) {
       return;
@@ -767,10 +1011,13 @@ export class LibraryService {
       cache.xuid === xuid &&
       Array.isArray(cache.games)
     ) {
-      const games = cache.games.filter(isCachedGame);
+      const games = mergeLibraryGames(
+        cache.games.filter(isCachedGame),
+        this.manualGames
+      );
       this.state = {
         status: 'ready',
-        games: sortLibraryGames(games),
+        games,
         updatedAt: cache.updatedAt
       };
       this.emit();

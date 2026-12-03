@@ -1,5 +1,6 @@
 import { Gamepad2 } from 'lucide-react';
 import type { StoreRecommendation } from '../../shared/types';
+import { useI18n } from '../lib/i18n';
 
 interface StoreGameCardProps {
   game: StoreRecommendation;
@@ -11,15 +12,14 @@ function isIncludedPrice(price: string): boolean {
   return /^(incluido|incluida|gratis|free|included)$/i.test(price.trim());
 }
 
-function passLabel(value: string): string {
-  return /game pass/i.test(value) ? 'Game Pass' : 'Incluido';
-}
-
 export function StoreGameCard({
   game,
   variant = 'square',
   onOpen
 }: StoreGameCardProps) {
+  const { t } = useI18n();
+  const passLabel = (value: string): string =>
+    /game pass/i.test(value) ? 'Game Pass' : t('Incluido');
   const art =
     variant === 'wide'
       ? game.heroUrl ?? game.coverUrl
@@ -31,7 +31,7 @@ export function StoreGameCard({
       type="button"
       className={`game-tile game-tile--${variant} store-card`}
       onClick={() => onOpen(game)}
-      aria-label={`Abrir ficha de ${game.title}`}
+      aria-label={t('Abrir ficha de {title}', { title: game.title })}
     >
       <span className="game-tile__art">
         {art ? (
@@ -52,22 +52,25 @@ export function StoreGameCard({
             className={`store-price${game.originalPrice ? ' store-price--sale' : ''}`}
             title={
               game.originalPrice
-                ? `Precio actual: ${game.price}. Precio original: ${game.originalPrice}`
-                : `Precio: ${game.price}`
+                ? t('Precio actual: {price}. Precio original: {original}', {
+                    price: game.price ?? '',
+                    original: game.originalPrice
+                  })
+                : t('Precio: {price}', { price: game.price ?? '' })
             }
           >
             {game.originalPrice ? (
               <span className="store-price__discount">
                 {game.discountPercent
                   ? `−${game.discountPercent}%`
-                  : 'Oferta'}
+                  : t('Oferta')}
               </span>
             ) : null}
             <span className="store-price__current">{game.price}</span>
             {game.originalPrice ? (
               <span
                 className="store-price__original"
-                title="Precio original"
+                title={t('Precio original')}
               >
                 {game.originalPrice}
               </span>

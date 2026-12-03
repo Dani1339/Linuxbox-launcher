@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Info,
   KeyRound,
+  Languages,
   LogOut,
   Palette,
   RefreshCw,
@@ -15,6 +16,8 @@ import {
 import type { AppSnapshot, Settings } from '../../shared/types';
 import { api } from '../lib/api';
 import { formatGamerscore, initials } from '../lib/format';
+import { useI18n } from '../lib/i18n';
+import { LANGUAGES, type Language } from '../../shared/i18n';
 import { MicrosoftMark } from '../components/MicrosoftMark';
 import { LinuxboxMark } from '../components/LinuxboxMark';
 import { PageHeader } from '../components/PageHeader';
@@ -45,6 +48,7 @@ export function SettingsPage({
   onOpenAuth,
   onNotify
 }: SettingsPageProps) {
+  const { t, language } = useI18n();
   const [section, setSection] = useState<SettingsSection>('account');
   const [refreshing, setRefreshing] = useState(false);
   const { auth } = snapshot;
@@ -56,17 +60,20 @@ export function SettingsPage({
     try {
       const next = await api.refreshAccount();
       if (next.error) {
-        onNotify(next.error.message, 'error');
+        onNotify(t(next.error.message), 'error');
       } else if (next.status === 'signed-in') {
-        onNotify('Perfil de Xbox actualizado.', 'success');
+        onNotify(t('Perfil de Xbox actualizado.'), 'success');
       } else {
         onNotify(
-          'La sesión de Microsoft ya no es válida. Inicia sesión de nuevo.',
+          t('La sesión de Microsoft ya no es válida. Inicia sesión de nuevo.'),
           'error'
         );
       }
     } catch {
-      onNotify('No se pudo actualizar el perfil. Comprueba tu conexión.', 'error');
+      onNotify(
+        t('No se pudo actualizar el perfil. Comprueba tu conexión.'),
+        'error'
+      );
     } finally {
       setRefreshing(false);
     }
@@ -75,9 +82,20 @@ export function SettingsPage({
   const logout = async (): Promise<void> => {
     try {
       await api.logout();
-      onNotify('Sesión cerrada. Tus tokens se han eliminado de este equipo.', 'success');
+      onNotify(
+        t('Sesión cerrada. Tus tokens se han eliminado de este equipo.'),
+        'success'
+      );
     } catch {
-      onNotify('No se pudo cerrar la sesión. Inténtalo de nuevo.', 'error');
+      onNotify(t('No se pudo cerrar la sesión. Inténtalo de nuevo.'), 'error');
+    }
+  };
+
+  const changeLanguage = async (value: Language): Promise<void> => {
+    try {
+      await api.updateSettings({ language: value });
+    } catch {
+      onNotify(t('No se pudo guardar el idioma.'), 'error');
     }
   };
 
@@ -85,20 +103,22 @@ export function SettingsPage({
     try {
       await api.updateSettings({ reduceMotion: !settings.reduceMotion });
     } catch {
-      onNotify('No se pudo guardar la preferencia de movimiento.', 'error');
+      onNotify(t('No se pudo guardar la preferencia de movimiento.'), 'error');
     }
   };
 
   return (
     <div className="page settings-page">
       <PageHeader
-        title="Ajustes"
-        subtitle="Cuenta, preferencias de la interfaz y estado de tu instalación."
+        title={t('Ajustes')}
+        subtitle={t(
+          'Cuenta, preferencias de la interfaz y estado de tu instalación.'
+        )}
         aside={<span>v{snapshot.appVersion}</span>}
       />
 
       <div className="settings-layout">
-        <nav className="settings-nav" aria-label="Secciones de ajustes">
+        <nav className="settings-nav" aria-label={t('Secciones de ajustes')}>
           {SECTIONS.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -107,7 +127,7 @@ export function SettingsPage({
               onClick={() => setSection(id)}
             >
               <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
-              {label}
+              {t(label)}
             </button>
           ))}
         </nav>
@@ -115,15 +135,16 @@ export function SettingsPage({
         <div className="settings-panel">
           {section === 'account' ? (
             <>
-              <h2>Cuenta</h2>
+              <h2>{t('Cuenta')}</h2>
               <p>
-                Linuxbox usa tu cuenta de Microsoft para acceder a Xbox Live. La
-                contraseña nunca pasa por la aplicación.
+                {t(
+                  'Linuxbox usa tu cuenta de Microsoft para acceder a Xbox Live. La contraseña nunca pasa por la aplicación.'
+                )}
               </p>
 
               {auth.error ? (
                 <div className="inline-alert" role="alert">
-                  {auth.error.message}
+                  {t(auth.error.message)}
                 </div>
               ) : null}
 
@@ -151,20 +172,20 @@ export function SettingsPage({
                     <div className="account-stats">
                       <span>
                         <Trophy size={15} aria-hidden="true" />
-                        {formatGamerscore(profile.gamerscore)} G
+                        {formatGamerscore(profile.gamerscore, language)} G
                       </span>
                       <span>
                         <ShieldCheck size={15} aria-hidden="true" />
                         {snapshot.sessionStorage === 'keyring'
-                          ? 'Sesión cifrada en el llavero'
-                          : 'Sesión solo en memoria'}
+                          ? t('Sesión cifrada en el llavero')
+                          : t('Sesión solo en memoria')}
                       </span>
                     </div>
 
                     {auth.refreshing || refreshing ? (
                       <p className="account-card__refreshing">
                         <span className="spinner spinner--small" aria-hidden="true" />
-                        Actualizando perfil…
+                        {t('Actualizando perfil…')}
                       </p>
                     ) : null}
 
@@ -179,7 +200,7 @@ export function SettingsPage({
                           size={14}
                           className={refreshing ? 'icon-spin' : undefined}
                         />
-                        Actualizar perfil
+                        {t('Actualizar perfil')}
                       </button>
                       <button
                         type="button"
@@ -187,7 +208,7 @@ export function SettingsPage({
                         onClick={() => void logout()}
                       >
                         <LogOut size={14} />
-                        Cerrar sesión
+                        {t('Cerrar sesión')}
                       </button>
                     </div>
                   </div>
@@ -198,10 +219,11 @@ export function SettingsPage({
                     <MicrosoftMark size={28} />
                   </span>
                   <div className="account-card__content">
-                    <h3>Conecta tu cuenta de Microsoft</h3>
+                    <h3>{t('Conecta tu cuenta de Microsoft')}</h3>
                     <p>
-                      Inicia sesión para traer tu gamertag, tu puntuación y tu
-                      biblioteca de Xbox. Linuxbox no almacena tu contraseña.
+                      {t(
+                        'Inicia sesión para traer tu gamertag, tu puntuación y tu biblioteca de Xbox. Linuxbox no almacena tu contraseña.'
+                      )}
                     </p>
                     <div className="account-card__actions">
                       <button
@@ -212,14 +234,18 @@ export function SettingsPage({
                         <span className="auth-ms-inline">
                           <MicrosoftMark size={12} />
                         </span>
-                        Iniciar sesión con Microsoft
+                        {t('Iniciar sesión con Microsoft')}
                       </button>
                     </div>
                     <p className="account-card__note">
                       <KeyRound size={13} aria-hidden="true" />
                       {snapshot.sessionStorage === 'keyring'
-                        ? 'Los tokens se guardan cifrados con el llavero del sistema.'
-                        : 'No hay llavero disponible: la sesión solo durará hasta cerrar Linuxbox.'}
+                        ? t(
+                            'Los tokens se guardan cifrados con el llavero del sistema.'
+                          )
+                        : t(
+                            'No hay llavero disponible: la sesión solo durará hasta cerrar Linuxbox.'
+                          )}
                     </p>
                   </div>
                 </div>
@@ -232,7 +258,7 @@ export function SettingsPage({
                     void api.openExternal('https://account.microsoft.com/')
                   }
                 >
-                  Centro de cuentas de Microsoft
+                  {t('Centro de cuentas de Microsoft')}
                   <ExternalLink size={13} aria-hidden="true" />
                 </button>
                 <button
@@ -243,7 +269,7 @@ export function SettingsPage({
                     )
                   }
                 >
-                  Privacidad de Microsoft
+                  {t('Privacidad de Microsoft')}
                   <ExternalLink size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -252,25 +278,50 @@ export function SettingsPage({
 
           {section === 'appearance' ? (
             <>
-              <h2>Apariencia</h2>
+              <h2>{t('Apariencia')}</h2>
               <p>
-                Ajusta cómo se mueve la interfaz. Linuxbox respeta también la
-                preferencia de accesibilidad de tu escritorio.
+                {t(
+                  'Ajusta el idioma y cómo se mueve la interfaz. Linuxbox respeta también la preferencia de accesibilidad de tu escritorio.'
+                )}
               </p>
 
               <div className="settings-toggle-row">
                 <div>
-                  <h3>Reducir movimiento</h3>
+                  <h3>{t('Idioma')}</h3>
+                  <p>{t('Elige el idioma de la interfaz.')}</p>
+                </div>
+                <label className="settings-language">
+                  <Languages size={16} aria-hidden="true" />
+                  <select
+                    value={settings.language}
+                    onChange={(event) =>
+                      void changeLanguage(event.target.value as Language)
+                    }
+                    aria-label={t('Idioma')}
+                  >
+                    {LANGUAGES.map((value) => (
+                      <option key={value} value={value}>
+                        {value === 'en' ? 'English' : 'Español'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="settings-toggle-row">
+                <div>
+                  <h3>{t('Reducir movimiento')}</h3>
                   <p>
-                    Desactiva las animaciones de entrada y las transiciones
-                    largas en toda la aplicación.
+                    {t(
+                      'Desactiva las animaciones de entrada y las transiciones largas en toda la aplicación.'
+                    )}
                   </p>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={settings.reduceMotion}
-                  aria-label="Reducir movimiento"
+                  aria-label={t('Reducir movimiento')}
                   className="switch"
                   onClick={() => void toggleReduceMotion()}
                 >
@@ -281,8 +332,9 @@ export function SettingsPage({
               <div className="settings-callout">
                 <Check size={16} aria-hidden="true" />
                 <p>
-                  Los cambios se guardan al instante y se aplican a la siguiente
-                  pantalla que abras.
+                  {t(
+                    'Los cambios se guardan al instante y se aplican a la siguiente pantalla que abras.'
+                  )}
                 </p>
               </div>
             </>
@@ -290,49 +342,47 @@ export function SettingsPage({
 
           {section === 'system' ? (
             <>
-              <h2>Sistema</h2>
+              <h2>{t('Sistema')}</h2>
               <p>
-                Estado de los componentes que Linuxbox necesita para descargar
-                y lanzar juegos.
+                {t(
+                  'Estado de los componentes que Linuxbox necesita para descargar y lanzar juegos.'
+                )}
               </p>
 
               <dl className="settings-list">
                 <div>
-                  <dt>Plataforma</dt>
+                  <dt>{t('Plataforma')}</dt>
                   <dd>Linux</dd>
                 </div>
                 <div>
-                  <dt>Arquitectura</dt>
+                  <dt>{t('Arquitectura')}</dt>
                   <dd>x86_64</dd>
                 </div>
                 <div>
-                  <dt>Runtime de juegos</dt>
+                  <dt>{t('Runtime de juegos')}</dt>
                   <dd className="settings-value--pending">
                     <span className="status-dot status-dot--amber" />
-                    No detectado
+                    {t('Xodus (temporal)')}
                   </dd>
                 </div>
                 <div>
-                  <dt>Catálogo</dt>
-                  <dd>Inicio demo · Tienda Microsoft Store</dd>
+                  <dt>{t('Catálogo')}</dt>
+                  <dd>{t('Inicio demo · Tienda Microsoft Store')}</dd>
                 </div>
                 <div>
-                  <dt>Compra/instalación</dt>
-                  <dd className="settings-value--pending">
-                    <span className="status-dot status-dot--amber" />
-                    Pendiente
-                  </dd>
+                  <dt>{t('Compra/instalación')}</dt>
+                  <dd>{t('Instalación local disponible')}</dd>
                 </div>
                 <div>
-                  <dt>Sesión de Microsoft</dt>
+                  <dt>{t('Sesión de Microsoft')}</dt>
                   <dd>
                     {snapshot.sessionStorage === 'keyring'
-                      ? 'Llavero del sistema'
-                      : 'Solo en memoria'}
+                      ? t('Llavero del sistema')
+                      : t('Solo en memoria')}
                   </dd>
                 </div>
                 <div>
-                  <dt>Versión</dt>
+                  <dt>{t('Versión')}</dt>
                   <dd>{snapshot.appVersion}</dd>
                 </div>
               </dl>
@@ -341,11 +391,11 @@ export function SettingsPage({
 
           {section === 'about' ? (
             <>
-              <h2>Acerca de Linuxbox</h2>
+              <h2>{t('Acerca de Linuxbox')}</h2>
               <p>
-                Un cliente de Microsoft Store para Linux, pensado para llevar tu
-                biblioteca de Xbox al escritorio sin perder la sensación de una
-                consola.
+                {t(
+                  'Un cliente de Microsoft Store para Linux, pensado para llevar tu biblioteca de Xbox al escritorio sin perder la sensación de una consola.'
+                )}
               </p>
 
               <div className="about-card">
@@ -354,7 +404,7 @@ export function SettingsPage({
                 </span>
                 <div>
                   <h3>Linuxbox Launcher</h3>
-                  <p>Versión {snapshot.appVersion} · Canal de desarrollo</p>
+                  <p>{t('Versión {version} · Canal de desarrollo', { version: snapshot.appVersion })}</p>
                   <div className="about-card__badges">
                     <span className="chip">Linux</span>
                     <span className="chip">x86_64</span>
@@ -364,10 +414,9 @@ export function SettingsPage({
               </div>
 
               <p className="about-copy">
-                Esta compilación incluye la interfaz base, el catálogo de
-                demostración y el inicio de sesión real con Microsoft y Xbox
-                Live. Las descargas, el runtime y el lanzamiento de juegos se
-                conectarán en las siguientes fases.
+                {t(
+                  'Esta compilación incluye la biblioteca de Microsoft Store, la instalación de paquetes, Proton y el runtime experimental GDK. La integración con Xodus sigue siendo temporal.'
+                )}
               </p>
 
               <div className="settings-links">
@@ -386,13 +435,15 @@ export function SettingsPage({
                     )
                   }
                 >
-                  Privacidad de Microsoft
+                  {t('Privacidad de Microsoft')}
                   <ExternalLink size={13} aria-hidden="true" />
                 </button>
               </div>
 
               <p className="about-fineprint">
-                Compatible exclusivamente con Linux x86_64. No se admite ARM64.
+                {t(
+                  'Compatible exclusivamente con Linux x86_64. No se admite ARM64.'
+                )}
               </p>
             </>
           ) : null}

@@ -1436,6 +1436,104 @@
   border-top: 1px solid var(--line);
 }
 
+/* Manual game import */
+
+.import-modal {
+  width: min(560px, 100%);
+  padding: 28px;
+}
+
+.import-modal::before {
+  background: linear-gradient(90deg, var(--signal), rgba(217, 217, 217, 0));
+}
+
+.import-modal__eyebrow {
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.import-modal h2 {
+  max-width: 42ch;
+  margin-top: 6px;
+  padding-right: 30px;
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-weight: 600;
+  line-height: 0.98;
+}
+
+.import-modal__description {
+  max-width: 56ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.import-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.import-modal__form label {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+.import-modal__form input {
+  width: 100%;
+  height: 41px;
+  padding: 0 11px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s ease;
+}
+
+.import-modal__form input::placeholder {
+  color: var(--dim);
+}
+
+.import-modal__form input:focus {
+  border-color: var(--signal-line);
+}
+
+.import-modal__hint {
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.import-modal .inline-alert {
+  margin-top: 10px;
+}
+
+.import-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 700px) {
+  .import-modal {
+    padding: 22px;
+  }
+}
+
 @media (max-width: 700px) {
   .install-modal {
     padding: 22px;
@@ -1699,12 +1797,44 @@
   font-weight: 600;
 }
 
+.settings-language {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.settings-language svg {
+  color: var(--signal);
+}
+
+.settings-language select {
+  height: 38px;
+  min-width: 130px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--void);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.settings-language select:focus {
+  border-color: var(--signal-line);
+}
+
 .settings-toggle-row p {
   max-width: 60ch;
   margin-top: 3px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.5;
+}
+
+.settings-toggle-row + .settings-toggle-row {
+  border-top: 0;
 }
 
 .settings-callout {

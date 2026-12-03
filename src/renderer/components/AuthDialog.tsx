@@ -14,6 +14,7 @@ import {
 import type { AuthState, SessionStorage } from '../../shared/types';
 import { api } from '../lib/api';
 import { formatGamerscore, initials } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 import { MicrosoftMark } from './MicrosoftMark';
 import { Modal } from './Modal';
 
@@ -30,6 +31,7 @@ export function AuthDialog({
   storageMode,
   onClose
 }: AuthDialogProps) {
+  const { t, language, locale } = useI18n();
   const [browserValue, setBrowserValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function AuthDialog({
   const signingIn = auth.status === 'signing-in';
   const browserMode = signingIn && auth.browserLogin?.active === true;
   const activeDevice = auth.deviceLogin?.active ? auth.deviceLogin : null;
-  const error = localError ?? auth.error?.message;
+  const error = localError ?? (auth.error?.message ? t(auth.error.message) : undefined);
 
   useEffect(() => {
     if (!open) {
@@ -72,7 +74,9 @@ export function AuthDialog({
       await api.login();
     } catch {
       setLocalError(
-        'No se pudo abrir la ventana de Microsoft. Inténtalo de nuevo o usa el navegador.'
+        t(
+          'No se pudo abrir la ventana de Microsoft. Inténtalo de nuevo o usa el navegador.'
+        )
       );
       setBusy(false);
     }
@@ -85,7 +89,9 @@ export function AuthDialog({
       await api.loginWithDeviceCode();
     } catch {
       setLocalError(
-        'No se pudo generar el código de inicio de sesión. Comprueba tu conexión e inténtalo de nuevo.'
+        t(
+          'No se pudo generar el código de inicio de sesión. Comprueba tu conexión e inténtalo de nuevo.'
+        )
       );
       setBusy(false);
     }
@@ -98,7 +104,9 @@ export function AuthDialog({
       await api.loginWithBrowser();
     } catch {
       setLocalError(
-        'No se pudo abrir el navegador. Comprueba tu navegador predeterminado e inténtalo de nuevo.'
+        t(
+          'No se pudo abrir el navegador. Comprueba tu navegador predeterminado e inténtalo de nuevo.'
+        )
       );
     } finally {
       setBusy(false);
@@ -111,7 +119,9 @@ export function AuthDialog({
     event.preventDefault();
     if (!browserValue.trim()) {
       setLocalError(
-        'Pega la dirección final del navegador para completar el inicio de sesión.'
+        t(
+          'Pega la dirección final del navegador para completar el inicio de sesión.'
+        )
       );
       return;
     }
@@ -124,7 +134,9 @@ export function AuthDialog({
       }
     } catch {
       setLocalError(
-        'No se pudo completar el inicio de sesión con esa dirección. Vuelve a copiarla desde el navegador.'
+        t(
+          'No se pudo completar el inicio de sesión con esa dirección. Vuelve a copiarla desde el navegador.'
+        )
       );
     } finally {
       setBusy(false);
@@ -150,7 +162,7 @@ export function AuthDialog({
 
   const profile = auth.profile;
   const expiresLabel = activeDevice
-    ? new Date(activeDevice.expiresAt).toLocaleTimeString('es-ES', {
+    ? new Date(activeDevice.expiresAt).toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit'
       })
@@ -167,7 +179,7 @@ export function AuthDialog({
         type="button"
         className="modal__close"
         onClick={close}
-        aria-label="Cerrar inicio de sesión"
+        aria-label={t('Cerrar inicio de sesión')}
         data-autofocus
       >
         <X size={18} />
@@ -177,7 +189,7 @@ export function AuthDialog({
         <span className="auth-modal__ms">
           <MicrosoftMark size={24} />
         </span>
-        <span className="auth-modal__provider">Cuenta de Microsoft</span>
+        <span className="auth-modal__provider">{t('Cuenta de Microsoft')}</span>
       </div>
 
       {auth.status === 'signed-in' && profile ? (
@@ -189,33 +201,36 @@ export function AuthDialog({
               initials(profile.gamertag)
             )}
           </div>
-          <h2 id="auth-title">Sesión iniciada</h2>
+          <h2 id="auth-title">{t('Sesión iniciada')}</h2>
           <p>
-            Ya estás conectado como <strong>{profile.gamertag}</strong>.
+            {t('Ya estás conectado como {gamertag}.', {
+              gamertag: profile.gamertag
+            })}
+
           </p>
           <div className="auth-success__stats">
             <span>
               <Trophy size={15} aria-hidden="true" />
-              {formatGamerscore(profile.gamerscore)} G
+              {formatGamerscore(profile.gamerscore, language)} G
             </span>
             <span>XUID {profile.xuid}</span>
           </div>
           <button type="button" className="btn btn--primary" onClick={onClose}>
-            Continuar
+            {t('Continuar')}
           </button>
         </div>
       ) : signingIn ? (
         activeDevice ? (
           <div className="auth-device">
-            <h2 id="auth-title">Termina en tu navegador</h2>
+            <h2 id="auth-title">{t('Termina en tu navegador')}</h2>
             <p className="auth-device__lede">
               {activeDevice.browserOpened
-                ? 'Se abrió una pestaña en tu navegador. Introduce este código en '
-                : 'Abre '}
+                ? t('Se abrió una pestaña en tu navegador. Introduce este código en ')
+                : t('Abre ')}
               <strong>microsoft.com/link</strong>
               {activeDevice.browserOpened
-                ? ' para iniciar sesión.'
-                : ' e introduce este código.'}
+                ? t(' para iniciar sesión.')
+                : t(' e introduce este código.')}
             </p>
 
             <div className="auth-device__code">
@@ -226,22 +241,25 @@ export function AuthDialog({
                 onClick={() => void copyDeviceCode()}
               >
                 {copied ? <Check size={15} /> : <Copy size={15} />}
-                {copied ? 'Copiado' : 'Copiar'}
+                {copied ? t('Copiado') : t('Copiar')}
               </button>
             </div>
 
             {activeDevice.copied ? (
               <p className="auth-device__hint">
-                El código ya está en tu portapapeles.
+                {t('El código ya está en tu portapapeles.')}
               </p>
             ) : null}
 
             <p className="auth-device__help">
-              Si Microsoft no acepta la passkey en este equipo, elige{' '}
-              <strong>«Sign in another way»</strong> /{' '}
-              <strong>«Otra forma de iniciar sesión»</strong>, o abre{' '}
-              <strong>microsoft.com/link</strong> en el móvil u otro PC donde
-              tengas configurada la passkey. Linuxbox seguirá esperando.
+              {t(
+                'Si Microsoft no acepta la passkey en este equipo, elige {signInAnotherWay} / {otherWay}, o abre {link} en el móvil u otro PC donde tengas configurada la passkey. Linuxbox seguirá esperando.',
+                {
+                  signInAnotherWay: '«Sign in another way»',
+                  otherWay: '«Otra forma de iniciar sesión»',
+                  link: 'microsoft.com/link'
+                }
+              )}
             </p>
 
             {error ? (
@@ -257,20 +275,22 @@ export function AuthDialog({
                 onClick={openDeviceVerification}
               >
                 <ExternalLink size={14} />
-                Abrir de nuevo
+                {t('Abrir de nuevo')}
               </button>
               <button type="button" className="btn btn--ghost btn--small" onClick={close}>
-                Cancelar
+                {t('Cancelar')}
               </button>
             </div>
 
             <p className="auth-device__status">
               <span className="spinner spinner--small" aria-hidden="true" />
-              Esperando a que completes el inicio de sesión…
+              {t('Esperando a que completes el inicio de sesión…')}
             </p>
             <p className="auth-modal__note">
-              El código caduca a las {expiresLabel}. No cierres Linuxbox mientras
-              terminas en el navegador.
+              {t(
+                'El código caduca a las {time}. No cierres Linuxbox mientras terminas en el navegador.',
+                { time: expiresLabel }
+              )}
             </p>
           </div>
         ) : (
@@ -278,13 +298,15 @@ export function AuthDialog({
             <span className="auth-spinner" aria-hidden="true" />
             <h2 id="auth-title">
               {browserMode
-                ? 'Completa el inicio de sesión'
-                : 'Esperando a Microsoft'}
+                ? t('Completa el inicio de sesión')
+                : t('Esperando a Microsoft')}
             </h2>
             <p>
               {browserMode
-                ? auth.browserLogin?.hint
-                : 'Se abrió una ventana segura de Microsoft. Completa el inicio de sesión allí y vuelve a Linuxbox.'}
+                ? t(auth.browserLogin?.hint ?? '')
+                : t(
+                    'Se abrió una ventana segura de Microsoft. Completa el inicio de sesión allí y vuelve a Linuxbox.'
+                  )}
             </p>
 
             {error ? (
@@ -296,7 +318,7 @@ export function AuthDialog({
             {browserMode ? (
               <form className="auth-browser-form" onSubmit={submitBrowser}>
                 <label htmlFor="auth-browser-url">
-                  Dirección final del navegador
+                  {t('Dirección final del navegador')}
                 </label>
                 <input
                   id="auth-browser-url"
@@ -317,7 +339,7 @@ export function AuthDialog({
                     {busy ? (
                       <span className="spinner" aria-hidden="true" />
                     ) : null}
-                    Completar inicio de sesión
+                    {t('Completar inicio de sesión')}
                   </button>
                   <button
                     type="button"
@@ -326,49 +348,51 @@ export function AuthDialog({
                     disabled={busy}
                   >
                     <Globe2 size={16} />
-                    Abrir el navegador de nuevo
+                    {t('Abrir el navegador de nuevo')}
                   </button>
                 </div>
                 <p className="auth-modal__note">
-                  La dirección contiene un token de acceso. Pégala solo en
-                  Linuxbox y no la compartas.
+                  {t(
+                    'La dirección contiene un token de acceso. Pégala solo en Linuxbox y no la compartas.'
+                  )}
                 </p>
               </form>
             ) : (
               <button type="button" className="btn btn--ghost" onClick={close}>
-                Cancelar
+                {t('Cancelar')}
               </button>
             )}
           </div>
         )
       ) : (
         <>
-          <h2 id="auth-title">Inicia sesión con Microsoft</h2>
+          <h2 id="auth-title">{t('Inicia sesión con Microsoft')}</h2>
           <p className="auth-modal__lede">
-            Conecta tu cuenta para traer tu biblioteca de Xbox, tus logros y tus
-            licencias a Linuxbox.
+            {t(
+              'Conecta tu cuenta para traer tu biblioteca de Xbox, tus logros y tus licencias a Linuxbox.'
+            )}
           </p>
 
           <ul className="auth-benefits">
             <li>
               <Gamepad2 size={18} aria-hidden="true" />
               <div>
-                <strong>Tu biblioteca de Xbox</strong>
-                <span>Juegos, contenido y licencias que ya tienes.</span>
+                <strong>{t('Tu biblioteca de Xbox')}</strong>
+                <span>{t('Juegos, contenido y licencias que ya tienes.')}</span>
               </div>
             </li>
             <li>
               <Trophy size={18} aria-hidden="true" />
               <div>
-                <strong>Perfil y logros</strong>
-                <span>Tu gamertag, tu puntuación y tu progreso.</span>
+                <strong>{t('Perfil y logros')}</strong>
+                <span>{t('Tu gamertag, tu puntuación y tu progreso.')}</span>
               </div>
             </li>
             <li>
               <ShieldCheck size={18} aria-hidden="true" />
               <div>
-                <strong>Una sesión protegida</strong>
-                <span>La contraseña la gestiona Microsoft, nunca Linuxbox.</span>
+                <strong>{t('Una sesión protegida')}</strong>
+                <span>{t('La contraseña la gestiona Microsoft, nunca Linuxbox.')}</span>
               </div>
             </li>
           </ul>
@@ -393,7 +417,7 @@ export function AuthDialog({
                   <MicrosoftMark size={14} />
                 </span>
               )}
-              Iniciar sesión en el navegador
+              {t('Iniciar sesión en el navegador')}
             </button>
             <button
               type="button"
@@ -402,7 +426,7 @@ export function AuthDialog({
               disabled={busy}
             >
               <Monitor size={16} />
-              Usar la ventana de Microsoft
+              {t('Usar la ventana de Microsoft')}
             </button>
           </div>
 
@@ -412,23 +436,28 @@ export function AuthDialog({
             onClick={() => void startBrowserLogin()}
             disabled={busy}
           >
-Método manual: pegar URL de redirección
+{t('Método manual: pegar URL de redirección')}
           </button>
 
           <div className="auth-passkey-note">
             <KeyRound size={15} aria-hidden="true" />
             <p>
-              Si Microsoft te pide <strong>cara, huella, PIN o llave de
-              seguridad</strong>, usa el inicio de sesión en el navegador. La
-              ventana embebida no puede abrir esos diálogos en Linux.
+              {t(
+                'Si Microsoft te pide {face}, usa el inicio de sesión en el navegador. La ventana embebida no puede abrir esos diálogos en Linux.',
+                {
+                  face: t('cara, huella, PIN o llave de seguridad')
+                }
+              )}
             </p>
           </div>
 
           <p className="auth-modal__note">
             <ShieldCheck size={14} aria-hidden="true" />
             {storageMode === 'keyring'
-              ? 'Tu sesión se guardará cifrada en el llavero del sistema.'
-              : 'No hay un llavero disponible: la sesión durará hasta cerrar Linuxbox.'}
+              ? t('Tu sesión se guardará cifrada en el llavero del sistema.')
+              : t(
+                  'No hay un llavero disponible: la sesión durará hasta cerrar Linuxbox.'
+                )}
           </p>
         </>
       )}

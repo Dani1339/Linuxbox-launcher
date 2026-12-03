@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { translate, type Language } from '../../shared/i18n';
 import { LinuxboxMark } from './LinuxboxMark';
 
 interface ErrorBoundaryProps {
@@ -28,22 +29,29 @@ export class ErrorBoundary extends Component<
       return this.props.children;
     }
 
+    const language: Language =
+      typeof document !== 'undefined' &&
+      document.documentElement.lang === 'es'
+        ? 'es'
+        : 'en';
     return (
       <div className="crash-screen">
         <span className="crash-screen__mark">
           <LinuxboxMark size={38} />
         </span>
-        <h1>Linuxbox encontró un problema</h1>
+        <h1>{translate(language, 'Linuxbox encontró un problema')}</h1>
         <p>
-          La interfaz se detuvo antes de terminar de dibujarse. Reinicia la
-          aplicación para volver al inicio.
+          {translate(
+            language,
+            'La interfaz se detuvo antes de terminar de dibujarse. Reinicia la aplicación para volver al inicio.'
+          )}
         </p>
         <button
           type="button"
           className="btn btn--primary"
           onClick={() => window.location.reload()}
         >
-          Reiniciar Linuxbox
+          {translate(language, 'Reiniciar Linuxbox')}
         </button>
       </div>
     );

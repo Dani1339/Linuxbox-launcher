@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FolderOpen,
   Play,
+  Plus,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -24,6 +25,8 @@ import type {
 } from '../../shared/types';
 import { api } from '../lib/api';
 import { installStatusLabel } from '../lib/format';
+import { useI18n } from '../lib/i18n';
+import { AddGameDialog } from '../components/AddGameDialog';
 import { InstallGameDialog } from '../components/InstallGameDialog';
 import { LibraryGameDetails } from '../components/LibraryGameDetails';
 import { PageHeader } from '../components/PageHeader';
@@ -46,7 +49,18 @@ interface LibraryPageProps {
 
 type AvailabilityFilter = 'all' | 'available' | 'unavailable';
 
-function updatedLabel(updatedAt: string | undefined): string | null {
+function cleanError(reason: unknown): string {
+  const message = reason instanceof Error ? reason.message : '';
+  return message.replace(
+    /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
+    ''
+  );
+}
+
+function updatedLabel(
+  updatedAt: string | undefined,
+  locale: string
+): string | null {
   if (!updatedAt) {
     return null;
   }
@@ -54,7 +68,7 @@ function updatedLabel(updatedAt: string | undefined): string | null {
   if (Number.isNaN(date.getTime())) {
     return null;
   }
-  return date.toLocaleString('es-ES', {
+  return date.toLocaleString(locale, {
     dateStyle: 'short',
     timeStyle: 'short'
   });
@@ -71,6 +85,7 @@ export function LibraryPage({
   onOpenAuth,
   onNotify
 }: LibraryPageProps) {
+  const { t, language, locale } = useI18n();
   const [query, setQuery] = useState('');
   const [availability, setAvailability] =
     useState<AvailabilityFilter>('all');
@@ -78,6 +93,7 @@ export function LibraryPage({
   const [selected, setSelected] = useState<LibraryGame | null>(null);
   const [installGame, setInstallGame] = useState<LibraryGame | null>(null);
   const [uninstallJob, setUninstallJob] = useState<InstallJob | null>(null);
+  const [addGameOpen, setAddGameOpen] = useState(false);
   const [storeBusy, setStoreBusy] = useState(false);
   const [storeCopied, setStoreCopied] = useState(false);
   const storeLogin = auth.storeLogin;
@@ -99,7 +115,7 @@ export function LibraryPage({
           id: job.productId,
           productId: job.productId,
           title: job.title,
-          developer: 'Instalado en Linuxbox',
+          developer: t('Instalado en Linuxbox'),
           coverUrl: job.coverUrl,
           kind: 'owned'
         });
@@ -114,7 +130,7 @@ export function LibraryPage({
   const availableCount = games.length - unavailableCount;
 
   const visible = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase('es');
+    const needle = query.trim().toLocaleLowerCase(language);
     return games.filter((game) => {
       if (availability === 'available' && isUnavailable(game)) {
         return false;
@@ -126,7 +142,7 @@ export function LibraryPage({
         return true;
       }
       return `${game.title} ${game.developer} ${game.productId}`
-        .toLocaleLowerCase('es')
+        .toLocaleLowerCase(language)
         .includes(needle);
     });
   }, [availability, games, query]);
@@ -143,24 +159,26 @@ export function LibraryPage({
     games.length === 0 &&
     !library.error;
   const busy = refreshing || library.refreshing === true;
-  const updated = updatedLabel(library.updatedAt);
+  const updated = updatedLabel(library.updatedAt, locale);
 
   const refresh = async (): Promise<void> => {
     setRefreshing(true);
     try {
       const next = await api.refreshLibrary();
       if (next.error) {
-        onNotify(next.error, 'error');
+        onNotify(t(next.error), 'error');
       } else if (next.status === 'ready') {
         onNotify(
           next.games.length > 0
-            ? `Biblioteca actualizada: ${next.games.length} juegos comprados.`
-            : 'No hay juegos comprados en esta cuenta.',
+            ? t('Biblioteca actualizada: {count} juegos comprados.', {
+                count: next.games.length
+              })
+            : t('No hay juegos comprados en esta cuenta.'),
           'success'
         );
       }
     } catch {
-      onNotify('No se pudo actualizar la biblioteca.', 'error');
+      onNotify(t('No se pudo actualizar la biblioteca.'), 'error');
     } finally {
       setRefreshing(false);
     }
@@ -171,7 +189,10 @@ export function LibraryPage({
       await api.logout();
       onOpenAuth();
     } catch {
-      onNotify('No se pudo cerrar la sesión. Inténtalo desde Ajustes.', 'error');
+      onNotify(
+        t('No se pudo cerrar la sesión. Inténtalo desde Ajustes.'),
+        'error'
+      );
     }
   };
 
@@ -181,9 +202,10 @@ export function LibraryPage({
       await api.authorizeStore();
     } catch (error) {
       onNotify(
-        error instanceof Error
-          ? error.message
-          : 'No se pudo autorizar Microsoft Store. Inténtalo de nuevo.',
+        t(
+          cleanError(error) ||
+            'No se pudo autorizar Microsoft Store. Inténtalo de nuevo.'
+        ),
         'error'
       );
     } finally {
@@ -225,7 +247,7 @@ export function LibraryPage({
   const openInstallFolder = async (job: InstallJob): Promise<void> => {
     const ok = await api.openInstallFolder(job.id);
     if (!ok) {
-      onNotify('No se pudo abrir la carpeta de instalación.', 'error');
+      onNotify(t('No se pudo abrir la carpeta de instalación.'), 'error');
     }
   };
 
@@ -236,17 +258,22 @@ export function LibraryPage({
     try {
       const running = await api.launchGame(game.productId);
       onNotify(
-        `Iniciando ${game.title} con ${running.protonName}.`,
+        t('Iniciando {title} con {proton}.', {
+          title: game.title,
+          proton: running.protonName
+        }),
         'success'
       );
     } catch (reason) {
       onNotify(
         reason instanceof Error
-          ? reason.message.replace(
-              /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
-              ''
+          ? t(
+              reason.message.replace(
+                /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
+                ''
+              )
             )
-          : 'No se pudo iniciar el juego.',
+          : t('No se pudo iniciar el juego.'),
         'error'
       );
     }
@@ -255,37 +282,54 @@ export function LibraryPage({
   const stop = async (game: LibraryGame): Promise<void> => {
     try {
       await api.stopGame(game.productId);
-      onNotify(`Deteniendo ${game.title}…`, 'info');
+      onNotify(t('Deteniendo {title}…', { title: game.title }), 'info');
     } catch {
-      onNotify('No se pudo detener el juego.', 'error');
+      onNotify(t('No se pudo detener el juego.'), 'error');
     }
   };
 
   const queueInstall = (job: InstallJob): void => {
     setInstallGame(null);
-    onNotify(`Instalación de ${job.title} iniciada.`, 'success');
+    onNotify(t('Instalación de {title} iniciada.', { title: job.title }), 'success');
+  };
+
+  const gameAdded = (game: LibraryGame): void => {
+    setAddGameOpen(false);
+    setSelected(game);
+    onNotify(
+      t('{title} se añadió a la biblioteca.', { title: game.title }),
+      'success'
+    );
   };
 
   return (
     <div className="page library-page">
       <PageHeader
-        title="Biblioteca"
-        subtitle="Tus juegos comprados en Microsoft Store y tus instalaciones locales."
+        title={t('Biblioteca')}
+        subtitle={t(
+          'Tus juegos comprados en Microsoft Store y tus instalaciones locales.'
+        )}
         aside={
           <span>
             {signedIn
               ? loading
-                ? 'Cargando…'
+                ? t('Cargando…')
                 : library.storeAuthRequired
-                  ? 'Autorización pendiente'
+                  ? t('Autorización pendiente')
                   : query.trim() || availability !== 'all'
-                    ? `${visible.length} de ${games.length} ${
-                        games.length === 1 ? 'juego' : 'juegos'
-                      }`
-                    : `${games.length} ${
-                        games.length === 1 ? 'juego' : 'juegos'
-                      }`
-              : 'Sin conectar'}
+                    ? games.length === 1
+                      ? t('{visible} de {total} juego', {
+                          visible: visible.length,
+                          total: games.length
+                        })
+                      : t('{visible} de {total} juegos', {
+                          visible: visible.length,
+                          total: games.length
+                        })
+                    : games.length === 1
+                      ? t('{count} juego', { count: games.length })
+                      : t('{count} juegos', { count: games.length })
+              : t('Sin conectar')}
           </span>
         }
       />
@@ -293,14 +337,14 @@ export function LibraryPage({
       {!signedIn ? (
         <div className="empty-state library-gate">
           <ShieldCheck size={28} strokeWidth={1.5} aria-hidden="true" />
-          <h2>Conecta tu cuenta para ver tu biblioteca</h2>
+          <h2>{t('Conecta tu cuenta para ver tu biblioteca')}</h2>
           <p>
-            Inicia sesión con Microsoft para cargar los juegos que has comprado
-            en Microsoft Store. La biblioteca se guardará en caché en este
-            equipo para que puedas consultarla sin conexión.
+            {t(
+              'Inicia sesión con Microsoft para cargar los juegos que has comprado en Microsoft Store. La biblioteca se guardará en caché en este equipo para que puedas consultarla sin conexión.'
+            )}
           </p>
           <button type="button" className="btn btn--primary" onClick={onOpenAuth}>
-            Iniciar sesión con Microsoft
+            {t('Iniciar sesión con Microsoft')}
           </button>
         </div>
       ) : (
@@ -313,24 +357,24 @@ export function LibraryPage({
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Buscar en tu biblioteca"
-                  aria-label="Buscar en tu biblioteca"
+                  placeholder={t('Buscar en tu biblioteca')}
+                  aria-label={t('Buscar en tu biblioteca')}
                 />
               </label>
 
               <div
                 className="filter-chips library-filters"
                 role="group"
-                aria-label="Filtrar por disponibilidad"
+                aria-label={t('Filtrar por disponibilidad')}
               >
                 <button
                   type="button"
                   className="filter-chip"
                   aria-pressed={availability === 'all'}
                   onClick={() => setAvailability('all')}
-                  title="Mostrar todos los juegos"
+                  title={t('Mostrar todos los juegos')}
                 >
-                  Todos
+                  {t('Todos')}
                   <span className="filter-chip__count">{games.length}</span>
                 </button>
                 <button
@@ -338,9 +382,9 @@ export function LibraryPage({
                   className="filter-chip"
                   aria-pressed={availability === 'available'}
                   onClick={() => setAvailability('available')}
-                  title="Juegos instalados o con paquete de PC disponible"
+                  title={t('Juegos instalados o con paquete de PC disponible')}
                 >
-                  Disponibles
+                  {t('Disponibles')}
                   <span className="filter-chip__count">{availableCount}</span>
                 </button>
                 <button
@@ -348,9 +392,9 @@ export function LibraryPage({
                   className="filter-chip"
                   aria-pressed={availability === 'unavailable'}
                   onClick={() => setAvailability('unavailable')}
-                  title="Juegos sin paquete de PC o ediciones"
+                  title={t('Juegos sin paquete de PC o ediciones')}
                 >
-                  No disponibles
+                  {t('No disponibles')}
                   <span className="filter-chip__count">{unavailableCount}</span>
                 </button>
               </div>
@@ -359,8 +403,19 @@ export function LibraryPage({
             <div className="library-toolbar__right">
               <span className="library-toolbar__hint">
                 <ShieldCheck size={14} aria-hidden="true" />
-                {updated ? `Actualizado ${updated}` : 'Biblioteca de Microsoft Store'}
+                {updated
+                  ? t('Actualizado {date}', { date: updated })
+                  : t('Biblioteca de Microsoft Store')}
               </span>
+              <button
+                type="button"
+                className="btn btn--ghost btn--small"
+                onClick={() => setAddGameOpen(true)}
+                disabled={busy}
+              >
+                <Plus size={14} />
+                {t('Añadir juego')}
+              </button>
               <button
                 type="button"
                 className="btn btn--ghost btn--small"
@@ -368,7 +423,7 @@ export function LibraryPage({
                 disabled={busy}
               >
                 <RefreshCw size={14} className={busy ? 'icon-spin' : undefined} />
-                {busy ? 'Actualizando…' : 'Actualizar'}
+                {busy ? t('Actualizando…') : t('Actualizar')}
               </button>
             </div>
           </div>
@@ -376,7 +431,7 @@ export function LibraryPage({
           {library.error && games.length > 0 ? (
             <div className="library-alert">
               <div className="inline-alert" role="alert">
-                {library.error}
+                {t(library.error)}
               </div>
               <button
                 type="button"
@@ -395,14 +450,14 @@ export function LibraryPage({
                 <Store size={22} strokeWidth={1.5} />
               </span>
               <div className="library-store-auth__body">
-                <h2>Conecta Microsoft Store</h2>
+                <h2>{t('Conecta Microsoft Store')}</h2>
                 {storeLogin?.active ? (
                   <>
                     <p>
-                      Introduce este código en{' '}
-                      <strong>microsoft.com/link</strong> para autorizar la
-                      lectura de tus compras. Es una autorización adicional de
-                      Microsoft Store; tu sesión de Xbox seguirá activa.
+                      {t(
+                        'Introduce este código en {url} para autorizar la lectura de tus compras. Es una autorización adicional de Microsoft Store; tu sesión de Xbox seguirá activa.',
+                        { url: 'microsoft.com/link' }
+                      )}
                     </p>
                     <div className="library-store-auth__code">
                       <code>{storeLogin.userCode}</code>
@@ -412,12 +467,12 @@ export function LibraryPage({
                         onClick={() => void copyStoreCode()}
                       >
                         {storeCopied ? <Check size={14} /> : <Copy size={14} />}
-                        {storeCopied ? 'Copiado' : 'Copiar'}
+                        {storeCopied ? t('Copiado') : t('Copiar')}
                       </button>
                     </div>
                     {storeLogin.error ? (
                       <div className="inline-alert" role="alert">
-                        {storeLogin.error}
+                        {t(storeLogin.error)}
                       </div>
                     ) : null}
                     <div className="library-error-actions">
@@ -429,7 +484,7 @@ export function LibraryPage({
                         }
                       >
                         <ExternalLink size={14} />
-                        Abrir microsoft.com/link
+                        {t('Abrir microsoft.com/link')}
                       </button>
                       <button
                         type="button"
@@ -437,24 +492,24 @@ export function LibraryPage({
                         onClick={() => void cancelStoreAuthorization()}
                         disabled={storeBusy}
                       >
-                        Cancelar
+                        {t('Cancelar')}
                       </button>
                     </div>
                     <p className="library-store-auth__status">
                       <span className="spinner spinner--small" aria-hidden="true" />
-                      Esperando a que completes la autorización…
+                      {t('Esperando a que completes la autorización…')}
                     </p>
                   </>
                 ) : (
                   <>
                     <p>
-                      Tu cuenta de Xbox ya está conectada. Microsoft pide una
-                      autorización adicional de Store para leer los juegos que
-                      has comprado. Solo tendrás que hacerlo una vez.
+                      {t(
+                        'Tu cuenta de Xbox ya está conectada. Microsoft pide una autorización adicional de Store para leer los juegos que has comprado. Solo tendrás que hacerlo una vez.'
+                      )}
                     </p>
                     {storeLogin?.error ? (
                       <div className="inline-alert" role="alert">
-                        {storeLogin.error}
+                        {t(storeLogin.error)}
                       </div>
                     ) : null}
                     <div className="library-error-actions">
@@ -464,7 +519,9 @@ export function LibraryPage({
                         onClick={() => void startStoreAuthorization()}
                         disabled={storeBusy || busy}
                       >
-                        {storeBusy ? 'Generando código…' : 'Autorizar Microsoft Store'}
+                        {storeBusy
+                          ? t('Generando código…')
+                          : t('Autorizar Microsoft Store')}
                       </button>
                     </div>
                   </>
@@ -476,35 +533,46 @@ export function LibraryPage({
           {!library.storeAuthRequired && loading ? (
             <div className="library-loading">
               <span className="spinner spinner--small" aria-hidden="true" />
-              Cargando tus juegos comprados desde Microsoft Store…
+              {t('Cargando tus juegos comprados desde Microsoft Store…')}
             </div>
           ) : null}
 
           {!library.storeAuthRequired && !loading && games.length === 0 && !library.error ? (
             <div className="empty-state empty-state--compact library-empty">
               <RefreshCw size={24} strokeWidth={1.5} aria-hidden="true" />
-              <h2>No hay juegos comprados</h2>
+              <h2>{t('No hay juegos comprados')}</h2>
               <p>
-                No encontramos compras en esta cuenta. Si acabas de comprar un
-                juego, pulsa Actualizar. También puedes comprobar la cuenta en
-                xbox.com.
+                {t(
+                  'No encontramos compras en esta cuenta. Si acabas de comprar un juego, pulsa Actualizar. También puedes comprobar la cuenta en xbox.com o añadir un juego por su ID de Microsoft Store.'
+                )}
               </p>
-              <button
-                type="button"
-                className="btn btn--ghost btn--small"
-                onClick={() => void refresh()}
-                disabled={busy}
-              >
-                {busy ? 'Actualizando…' : 'Actualizar biblioteca'}
-              </button>
+              <div className="library-error-actions">
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small"
+                  onClick={() => void refresh()}
+                  disabled={busy}
+                >
+                  {busy ? t('Actualizando…') : t('Actualizar biblioteca')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small"
+                  onClick={() => setAddGameOpen(true)}
+                  disabled={busy}
+                >
+                  <Plus size={14} />
+                  {t('Añadir por ID')}
+                </button>
+              </div>
             </div>
           ) : null}
 
           {!library.storeAuthRequired && !loading && games.length === 0 && library.error ? (
             <div className="empty-state empty-state--compact library-empty">
               <ShieldCheck size={24} strokeWidth={1.5} aria-hidden="true" />
-              <h2>No se pudo cargar la biblioteca</h2>
-              <p>{library.error}</p>
+              <h2>{t('No se pudo cargar la biblioteca')}</h2>
+              <p>{t(library.error)}</p>
               <div className="library-error-actions">
                 {needsReauth ? (
                   <button
@@ -512,7 +580,7 @@ export function LibraryPage({
                     className="btn btn--primary btn--small"
                     onClick={() => void reauthenticate()}
                   >
-                    Volver a iniciar sesión
+                    {t('Volver a iniciar sesión')}
                   </button>
                 ) : (
                   <button
@@ -521,7 +589,7 @@ export function LibraryPage({
                     onClick={() => void refresh()}
                     disabled={busy}
                   >
-                    {busy ? 'Reintentando…' : 'Reintentar'}
+                    {busy ? t('Reintentando…') : t('Reintentar')}
                   </button>
                 )}
                 {needsReauth ? (
@@ -531,7 +599,7 @@ export function LibraryPage({
                     onClick={() => void refresh()}
                     disabled={busy}
                   >
-                    {busy ? 'Reintentando…' : 'Reintentar'}
+                    {busy ? t('Reintentando…') : t('Reintentar')}
                   </button>
                 ) : null}
               </div>
@@ -543,20 +611,20 @@ export function LibraryPage({
               {visible.length === 0 ? (
                 <div className="empty-state empty-state--compact">
                   <Search size={24} strokeWidth={1.5} aria-hidden="true" />
-                  <h2>Sin resultados</h2>
+                  <h2>{t('Sin resultados')}</h2>
                   <p>
                     {query.trim()
                       ? `Ningún juego coincide con “${query.trim()}”.`
                       : availability === 'available'
-                        ? 'No hay juegos disponibles para descargar o jugar.'
-                        : 'No hay juegos sin descarga directa.'}
+                        ? t('No hay juegos disponibles para descargar o jugar.')
+                        : t('No hay juegos sin descarga directa.')}
                   </p>
                   <button
                     type="button"
                     className="btn btn--ghost btn--small"
                     onClick={resetFilters}
                   >
-                    Limpiar filtros
+                    {t('Limpiar filtros')}
                   </button>
                 </div>
               ) : (
@@ -573,7 +641,7 @@ export function LibraryPage({
                         type="button"
                         className="game-row__cover"
                         onClick={() => setSelected(game)}
-                        aria-label={`Abrir ficha de ${game.title}`}
+                        aria-label={t('Abrir ficha de {title}', { title: game.title })}
                       >
                         {game.coverUrl ? (
                           <img src={game.coverUrl} alt="" loading="lazy" />
@@ -595,15 +663,19 @@ export function LibraryPage({
                         <div className="game-row__meta">
                           <span className="library-owned-badge">
                             <Check size={12} aria-hidden="true" />
-                            {owned ? 'Comprado' : 'Instalado'}
+                            {game.manual
+                              ? t('Añadido')
+                              : owned
+                                ? t('Comprado')
+                                : t('Instalado')}
                           </span>
                           <span>{game.developer}</span>
                           {job?.status === 'installed' ? (
                             <span className="game-row__proton">
                               {running
-                                ? 'Jugando'
+                                ? t('Jugando')
                                 : gameConfigs[game.productId]?.protonName ??
-                                  'Proton automático'}
+                                  t('Proton automático')}
                             </span>
                           ) : null}
                           <span className="mono-value">{game.productId}</span>
@@ -616,7 +688,7 @@ export function LibraryPage({
                           className="btn btn--ghost btn--small"
                           onClick={() => setSelected(game)}
                         >
-                          Ficha
+                          {t('Ficha')}
                         </button>
                         {job ? (
                           job.status === 'installed' ? (
@@ -628,15 +700,19 @@ export function LibraryPage({
                                   onClick={() => void stop(game)}
                                 >
                                   <Square size={13} fill="currentColor" />
-                                  Detener
+                                  {t('Detener')}
                                 </button>
                               ) : unsupported ? (
                                 <span
                                   className="game-row__install-state game-row__install-state--blocked"
-                                  title={game.unsupportedReason}
+                                  title={
+                                  game.unsupportedReason
+                                    ? t(game.unsupportedReason)
+                                    : undefined
+                                }
                                 >
                                   <span aria-hidden="true" />
-                                  No compatible
+                                  {t('No compatible')}
                                 </span>
                               ) : (
                                 <button
@@ -645,7 +721,7 @@ export function LibraryPage({
                                   onClick={() => void launch(game)}
                                 >
                                   <Play size={14} fill="currentColor" />
-                                  Jugar
+                                  {t('Jugar')}
                                 </button>
                               )}
                               <button
@@ -654,7 +730,7 @@ export function LibraryPage({
                                 onClick={() => void openInstallFolder(job)}
                               >
                                 <FolderOpen size={14} />
-                                Abrir carpeta
+                                {t('Abrir carpeta')}
                               </button>
                             </>
                           ) : (
@@ -662,24 +738,32 @@ export function LibraryPage({
                               className={`game-row__install-state game-row__install-state--${job.status}`}
                             >
                               <span aria-hidden="true" />
-                              {installStatusLabel(job.status)}
+                              {installStatusLabel(job.status, language)}
                             </span>
                           )
                         ) : edition ? (
                           <span
                             className="game-row__install-state"
-                            title={game.unsupportedReason}
+                            title={
+                                  game.unsupportedReason
+                                    ? t(game.unsupportedReason)
+                                    : undefined
+                                }
                           >
                             <span aria-hidden="true" />
-                            Edición
+                            {t('Edición')}
                           </span>
                         ) : unsupported ? (
                           <span
                             className="game-row__install-state game-row__install-state--blocked"
-                            title={game.unsupportedReason}
+                            title={
+                                  game.unsupportedReason
+                                    ? t(game.unsupportedReason)
+                                    : undefined
+                                }
                           >
                             <span aria-hidden="true" />
-                            No compatible
+                            {t('No compatible')}
                           </span>
                         ) : (
                           <button
@@ -688,7 +772,7 @@ export function LibraryPage({
                             onClick={() => setInstallGame(game)}
                           >
                             <Download size={14} />
-                            Instalar
+                            {t('Instalar')}
                           </button>
                         )}
                       </div>
@@ -700,10 +784,10 @@ export function LibraryPage({
           ) : null}
 
           <p className="demo-note">
-            Se muestran juegos comprados en Microsoft Store y juegos instalados
-            localmente; no se incluyen juegos de Game Pass ni aplicaciones. El
-            lanzamiento usa el backend local de Xodus y las versiones de Proton
-            de <code>compatibilitytools.d</code>.
+            {t(
+              'Se muestran juegos comprados en Microsoft Store y juegos instalados localmente; no se incluyen juegos de Game Pass ni aplicaciones. Si una compra no aparece, puedes añadirla por ID. El lanzamiento usa el backend local de Xodus y las versiones de Proton de {path}.',
+              { path: 'compatibilitytools.d' }
+            )}
           </p>
         </>
       )}
@@ -756,6 +840,13 @@ export function LibraryPage({
           game={installGame}
           onClose={() => setInstallGame(null)}
           onQueued={queueInstall}
+        />
+      ) : null}
+
+      {addGameOpen ? (
+        <AddGameDialog
+          onClose={() => setAddGameOpen(false)}
+          onAdded={gameAdded}
         />
       ) : null}
     </div>

@@ -4,7 +4,9 @@ import {
   collectProductIds,
   isPcGameProduct,
   mapDisplayProduct,
+  mergeLibraryGames,
   normalizeCoverUrl,
+  parseLibraryProductId,
   readContinuationToken,
   readPcDownloadSize,
   readPcPackage,
@@ -41,6 +43,57 @@ describe('Microsoft Store entitlement parsing', () => {
     );
     expect(readContinuationToken({ pagingToken: 'next-b' })).toBe('next-b');
     expect(readContinuationToken({ items: [] })).toBeNull();
+  });
+});
+
+describe('manual library imports', () => {
+  it('accepts a bare BigID or a Microsoft Store URL', () => {
+    expect(parseLibraryProductId('9p2vgctbmm52')).toBe('9P2VGCTBMM52');
+    expect(
+      parseLibraryProductId(
+        'https://apps.microsoft.com/detail/9P2VGCTBMM52?hl=es-ES'
+      )
+    ).toBe('9P2VGCTBMM52');
+    expect(
+      parseLibraryProductId(
+        'https://www.xbox.com/es-ES/games/store/microsoft-flight-simulator-2024/9P38D19T7LRV'
+      )
+    ).toBe('9P38D19T7LRV');
+    expect(
+      parseLibraryProductId('https://example.com/?productId=9P2VGCTBMM52')
+    ).toBe('9P2VGCTBMM52');
+    expect(parseLibraryProductId('not a game')).toBeNull();
+  });
+
+  it('merges manual entries without duplicating fetched games', () => {
+    const fetched = [
+      {
+        id: '9AAAAAAAAAAA',
+        productId: '9AAAAAAAAAAA',
+        title: 'Fetched',
+        developer: 'Store',
+        kind: 'owned' as const
+      }
+    ];
+    const manual = [
+      {
+        id: '9AAAAAAAAAAA',
+        productId: '9AAAAAAAAAAA',
+        title: 'Manual duplicate',
+        developer: 'Store',
+        kind: 'owned' as const,
+        manual: true
+      },
+      {
+        id: '9BBBBBBBBBBB',
+        productId: '9BBBBBBBBBBB',
+        title: 'Manual only',
+        developer: 'Store',
+        kind: 'owned' as const,
+        manual: true
+      }
+    ];
+    expect(mergeLibraryGames(fetched, manual)).toEqual([fetched[0], manual[1]]);
   });
 });
 

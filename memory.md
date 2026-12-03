@@ -27,7 +27,16 @@ Restricciones que no se deben romper:
 - No implementar ni anunciar soporte ARM64.
 - Toda la lógica sensible (tokens, red, disco, ventanas) vive en el proceso
   principal. El renderer solo usa la API acotada `window.linuxbox`.
-- La interfaz está en español; el código y los nombres técnicos, en inglés.
+- La interfaz es bilingüe **inglés/español**, con inglés por defecto y selector
+  en Ajustes → Apariencia; el código y los nombres técnicos siguen en inglés.
+- El catálogo de mensajes vive en `src/shared/i18n.ts` (claves = texto fuente en
+  español, valores en inglés). `translate()` interpola `{variables}`; si falta
+  una entrada, cae al texto fuente para no romper la UI.
+- `Settings.language` (`en`|`es`) se persiste en `settings.json`. El renderer
+  usa `I18nProvider`/`useI18n`; el proceso principal fija `mainLanguage` para
+  sus propios mensajes. Cambiar el idioma recrea el servicio de recomendados
+  para que Microsoft Store devuelva metadatos en el idioma elegido sin cambiar
+  el mercado/precios del sistema.
 
 ## 2. Estado actual (qué funciona)
 
@@ -90,6 +99,16 @@ Restricciones que no se deben romper:
   - Filtros **Todos / Disponibles / No disponibles** con contadores y búsqueda
     combinada. `No disponibles` agrupa `installable === false` (No compatible y
     Edición); `Disponibles` incluye instalados y juegos con paquete de PC.
+  - **Compras de Xbox no listadas (2026-12-03):** Flight Simulator 2024
+    (`9P38D19T7LRV`; edición `9P2VGCTBMM52`) no aparece en
+    `PCGAFD/entitlements` de la cuenta, aunque `xodus-cli license` emite la
+    licencia correctamente y el juego tiene 37 h de actividad. El endpoint
+    `pcgafd/mygames` existe pero exige un Store ticket `t=` que el adaptador no
+    expone. Se añadió **Añadir juego** en Biblioteca: acepta un BigID o enlace
+    de Store, resuelve la edición al producto base y al `contentId` de PC con
+    `xodus-cli resolve-package`, y persiste la entrada manual por XUID en
+    `manual-games.json` (0600). La licencia se sigue validando al instalar o
+    lanzar; no se concede acceso por aparecer en la lista.
 - **Instalación real** desde Biblioteca con adaptador temporal de Xodus:
   - Botón Instalar junto a Ficha y en la ficha del juego.
   - Selector de discos montados con espacio libre (`fs.statfs`).
@@ -314,7 +333,9 @@ Dirección: **panel de consola / signal deck**, no un dashboard web genérico.
 - El arte es SVG original, con degradados, siluetas y grano. No usar imágenes
   externas ni assets de terceros sin licencia.
 - Puntos de ajuste: `src/renderer/styles/tokens.css`,
-  `src/renderer/styles/pages.css`, `src/renderer/data/catalog.ts`.
+  `src/renderer/styles/pages.css`, `src/renderer/data/catalog.ts`,
+  `src/shared/i18n.ts`, `src/renderer/lib/i18n.tsx` y
+  `src/renderer/data/demo-i18n.ts`.
 
 ## 6. Autenticación Microsoft / Xbox
 
@@ -512,8 +533,10 @@ Seguridad:
 - `src/main/store-recommendations.ts` usa el endpoint público
   `apps.microsoft.com/api/Reco/GetComputedProductsList` con
   `listName=TopPaid`, dos páginas de 12 y un máximo de 15 juegos.
-- El mercado y el idioma salen del locale de Electron (`es-ES` en el equipo de
-  pruebas); `storeLocale()` normaliza variantes como `es-419` o `en-GB`.
+- El mercado sale de la región del sistema (`Intl`/locale de Electron, `es-ES`
+  en el equipo de pruebas); el idioma sale de `Settings.language` para que la
+  tienda siga el selector aunque el mercado/precio no cambie. `storeLocale()`
+  normaliza variantes como `es-419`, `en-GB` o `en-ES`.
 - Se descartan demos, trials y ofertas con precio 0 sin Game Pass; se deduplica
   por `productId`. Los textos, IDs, imágenes, precios y enlaces se sanean.
 - Solo se aceptan imágenes de `store-images.s-microsoft.com` y enlaces HTTPS de
@@ -848,7 +871,8 @@ Prioridad sugerida:
 5. Ampliar la tienda con búsqueda, compra e instalación, y conectar «Descubre
    algo nuevo» al catálogo real; el destacado y «Últimos jugados» ya usan
    partidas reales y la tienda usa el feed público `TopPaid`.
-6. i18n real (Tolgee o equivalente); ahora todo está en español.
+6. Revisar traducciones de mensajes dinámicos y de contenido de terceros;
+   valorar Tolgee u otro formato si el catálogo sigue creciendo.
 7. Añadir pruebas E2E del shell (ventana, cancelación de login y persistencia de
    ajustes); la sincronización de `maximize`/`unmaximize` ya está implementada.
 8. Diagnóstico de llavero: mostrar backend seleccionado (`gnome-libsecret`,

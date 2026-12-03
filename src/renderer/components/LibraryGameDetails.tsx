@@ -29,6 +29,8 @@ import type {
 } from '../../shared/types';
 import { api } from '../lib/api';
 import { formatBytes, installStatusLabel } from '../lib/format';
+import { useI18n } from '../lib/i18n';
+import { translate, type Language } from '../../shared/i18n';
 import { Modal } from './Modal';
 
 interface LibraryGameDetailsProps {
@@ -50,32 +52,34 @@ interface LibraryGameDetailsProps {
   onClose: () => void;
 }
 
-function addonStatusLabel(status: GameAddonStatus): string {
+function addonStatusLabel(
+  status: GameAddonStatus,
+  language: Language
+): string {
   switch (status) {
     case 'available':
-      return 'Disponible';
+      return translate(language, 'Disponible');
     case 'queued':
-      return 'En cola';
+      return translate(language, 'En cola');
     case 'resolving':
-      return 'Resolviendo';
+      return translate(language, 'Resolviendo');
     case 'downloading':
-      return 'Descargando';
+      return translate(language, 'Descargando');
     case 'paused':
-      return 'En pausa';
+      return translate(language, 'En pausa');
     case 'installing':
-      return 'Instalando';
+      return translate(language, 'Instalando');
     case 'installed':
-      return 'Instalado';
+      return translate(language, 'Instalado');
     case 'error':
-      return 'Error';
+      return translate(language, 'Error');
     default:
-      return 'Disponible';
+      return translate(language, 'Disponible');
   }
 }
 
 function cleanError(reason: unknown): string {
-  const message =
-    reason instanceof Error ? reason.message : 'No se pudo iniciar el juego.';
+  const message = reason instanceof Error ? reason.message : '';
   return message.replace(
     /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
     ''
@@ -97,6 +101,7 @@ export function LibraryGameDetails({
   onSelectGame,
   onClose
 }: LibraryGameDetailsProps) {
+  const { t, language } = useI18n();
   const [compatibility, setCompatibility] =
     useState<GameCompatibility | null>(null);
   const [loadingCompatibility, setLoadingCompatibility] = useState(false);
@@ -177,7 +182,7 @@ export function LibraryGameDetails({
       });
     }
   }
-  addons.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+  addons.sort((a, b) => a.title.localeCompare(b.title, language));
 
   useEffect(() => {
     const configured = gameConfig?.protonPath;
@@ -212,7 +217,7 @@ export function LibraryGameDetails({
       })
       .catch((reason: unknown) => {
         if (!cancelled) {
-          setError(cleanError(reason));
+          setError(cleanError(reason) || t('No se pudo iniciar el juego.'));
         }
       })
       .finally(() => {
@@ -243,7 +248,7 @@ export function LibraryGameDetails({
           setContentError(value.error);
         }
       } catch (reason) {
-        setContentError(cleanError(reason));
+        setContentError(cleanError(reason) || t('No se pudo iniciar el juego.'));
       } finally {
         setContentLoading(false);
       }
@@ -271,7 +276,7 @@ export function LibraryGameDetails({
       );
       await loadContent(false);
     } catch (reason) {
-      setContentError(cleanError(reason));
+      setContentError(cleanError(reason) || t('No se pudo iniciar el juego.'));
     } finally {
       setContentBusy(null);
     }
@@ -292,7 +297,7 @@ export function LibraryGameDetails({
         await api.cancelInstall(job.id);
       }
     } catch (reason) {
-      setContentError(cleanError(reason));
+      setContentError(cleanError(reason) || t('No se pudo iniciar el juego.'));
     } finally {
       setContentBusy(null);
     }
@@ -322,7 +327,7 @@ export function LibraryGameDetails({
         'success'
       );
     } catch (reason) {
-      setError(cleanError(reason));
+      setError(cleanError(reason) || t('No se pudo iniciar el juego.'));
     }
   };
 
@@ -333,13 +338,17 @@ export function LibraryGameDetails({
       await api.setGameCloudSaveSync(game.productId, enabled);
       onNotify(
         enabled
-          ? `Sincronización en la nube activada para ${game.title}.`
-          : `Se omite la descarga masiva de guardados para ${game.title}.`,
+          ? t('Sincronización en la nube activada para {title}.', {
+              title: game.title
+            })
+          : t('Se omite la descarga masiva de guardados para {title}.', {
+              title: game.title
+            }),
         'success'
       );
     } catch (reason) {
       setCloudSaveSync(!enabled);
-      setError(cleanError(reason));
+      setError(cleanError(reason) || t('No se pudo iniciar el juego.'));
     }
   };
 
@@ -353,13 +362,13 @@ export function LibraryGameDetails({
       await api.setGameLaunchOptions(game.productId, value);
       onNotify(
         value
-          ? 'Opciones de lanzamiento guardadas.'
-          : 'Opciones de lanzamiento borradas.',
+          ? t('Opciones de lanzamiento guardadas.')
+          : t('Opciones de lanzamiento borradas.'),
         'success'
       );
       return true;
     } catch (reason) {
-      setError(cleanError(reason));
+      setError(cleanError(reason) || t('No se pudo iniciar el juego.'));
       setLaunchOptions(gameConfig?.launchOptions ?? '');
       return false;
     }
@@ -367,9 +376,10 @@ export function LibraryGameDetails({
 
   const loadLog = async (open = true): Promise<void> => {
     const value = await api.getGameLog(game.productId).catch(() => '');
-    setLog(value || 'Todavía no hay registro de lanzamiento.');
+    const text = value || t('Todavía no hay registro de lanzamiento.');
+    setLog(text);
     if (open) {
-      setLog(value || 'Todavía no hay registro de lanzamiento.');
+      setLog(text);
     }
   };
 
@@ -382,11 +392,14 @@ export function LibraryGameDetails({
       }
       const started = await api.launchGame(game.productId);
       onNotify(
-        `Iniciando ${game.title} con ${started.protonName}.`,
+        t('Iniciando {title} con {proton}.', {
+          title: game.title,
+          proton: started.protonName
+        }),
         'success'
       );
     } catch (reason) {
-      setError(cleanError(reason));
+      setError(cleanError(reason) || t('No se pudo iniciar el juego.'));
       await loadLog(false);
     } finally {
       setBusy(false);
@@ -397,9 +410,9 @@ export function LibraryGameDetails({
     setBusy(true);
     try {
       await api.stopGame(game.productId);
-      onNotify(`Deteniendo ${game.title}…`, 'info');
+      onNotify(t('Deteniendo {title}…', { title: game.title }), 'info');
     } catch {
-      setError('No se pudo detener el juego.');
+      setError(t('No se pudo detener el juego.'));
     } finally {
       setBusy(false);
     }
@@ -416,7 +429,7 @@ export function LibraryGameDetails({
         type="button"
         className="modal__close"
         onClick={onClose}
-        aria-label="Cerrar ficha"
+        aria-label={t('Cerrar ficha')}
         data-autofocus
       >
         <X size={18} />
@@ -425,50 +438,67 @@ export function LibraryGameDetails({
       <div className="game-modal__layout">
         <div className="game-modal__media">
           {game.coverUrl ? (
-            <img src={game.coverUrl} alt={`Portada de ${game.title}`} />
+            <img src={game.coverUrl} alt={t('Portada de {title}', { title: game.title })} />
           ) : (
             <div className="game-modal__cover-fallback">
               <span>{game.title.slice(0, 1).toUpperCase()}</span>
             </div>
           )}
           <div className="game-modal__media-shade" />
-          <span className="game-modal__media-price">Comprado</span>
+          <span className="game-modal__media-price">
+            {game.manual ? t('Añadido') : t('Comprado')}
+          </span>
         </div>
 
         <div className="game-modal__content">
-          <p className="game-modal__genres">Biblioteca de Microsoft Store</p>
+          <p className="game-modal__genres">{t('Biblioteca de Microsoft Store')}</p>
           <h2 id="library-game-title">{game.title}</h2>
           <p className="game-modal__tagline">
-            Vinculado a tu cuenta de Xbox y Microsoft Store.
+            {t('Vinculado a tu cuenta de Xbox y Microsoft Store.')}
           </p>
 
           <div className="game-modal__badges">
-            <span className="chip chip--installed">Comprado</span>
-            {bundle ? <span className="chip">Edición</span> : <span className="chip">PC</span>}
+            <span className="chip chip--installed">
+              {game.manual ? t('Añadido') : t('Comprado')}
+            </span>
+            {bundle ? (
+              <span className="chip">{t('Edición')}</span>
+            ) : (
+              <span className="chip">{t('PC')}</span>
+            )}
             {unsupported ? (
-              <span className="chip chip--blocked">No compatible</span>
+              <span className="chip chip--blocked">{t('No compatible')}</span>
             ) : null}
           </div>
 
           <p className="game-modal__description">
             {bundle
-              ? 'Esta edición agrupa varios productos de Microsoft Store. El juego base y sus complementos se administran desde la ficha del juego.'
-              : 'Este juego forma parte de tus compras de Microsoft Store. Puedes elegir una versión de Proton y lanzarlo desde este equipo.'}
+              ? t(
+                  'Esta edición agrupa varios productos de Microsoft Store. El juego base y sus complementos se administran desde la ficha del juego.'
+                )
+              : game.manual
+                ? t(
+                    'Este juego se añadió manualmente a tu biblioteca. La licencia se comprobará al instalar o jugar.'
+                  )
+                : t(
+                    'Este juego forma parte de tus compras de Microsoft Store. Puedes elegir una versión de Proton y lanzarlo desde este equipo.'
+                  )}
           </p>
 
           {bundle ? (
             <div className="game-modal__bundle" role="status">
               <Info size={14} aria-hidden="true" />
               <span>
-                {game.unsupportedReason ??
-                  'Es una edición o paquete que agrupa juegos y complementos.'}
+                {game.unsupportedReason
+                  ? t(game.unsupportedReason)
+                  : t('Es una edición o paquete que agrupa juegos y complementos.')}
                 {baseGame && onSelectGame ? (
                   <button
                     type="button"
                     className="btn btn--ghost btn--small"
                     onClick={() => onSelectGame(baseGame)}
                   >
-                    Abrir {baseGame.title}
+                    {t('Abrir {title}', { title: baseGame.title })}
                   </button>
                 ) : null}
               </span>
@@ -476,28 +506,37 @@ export function LibraryGameDetails({
           ) : unsupported ? (
             <div className="inline-alert game-modal__unsupported" role="status">
               <AlertTriangle size={14} aria-hidden="true" />
-              {game.unsupportedReason ??
-                'Este juego no es compatible con el instalador y el runtime actuales.'}
+              {game.unsupportedReason
+                ? t(game.unsupportedReason)
+                : t(
+                    'Este juego no es compatible con el instalador y el runtime actuales.'
+                  )}
             </div>
           ) : null}
 
           <dl className="game-modal__facts">
             <div>
-              <dt>Desarrollador</dt>
+              <dt>{t('Desarrollador')}</dt>
               <dd>{game.developer}</dd>
             </div>
             <div>
-              <dt>Editor</dt>
+              <dt>{t('Editor')}</dt>
               <dd>{game.publisher ?? 'Microsoft Store'}</dd>
             </div>
             <div>
-              <dt>Product ID</dt>
+              <dt>{t('Product ID')}</dt>
               <dd className="mono-value">{game.productId}</dd>
             </div>
+            {game.manual ? (
+              <div>
+                <dt>{t('Origen')}</dt>
+                <dd>{t('Añadido manualmente')}</dd>
+              </div>
+            ) : null}
             {game.sizeBytes ? (
               <div>
-                <dt>Descarga estimada</dt>
-                <dd>{formatBytes(game.sizeBytes)}</dd>
+                <dt>{t('Descarga estimada')}</dt>
+                <dd>{formatBytes(game.sizeBytes, language)}</dd>
               </div>
             ) : null}
           </dl>
@@ -505,16 +544,16 @@ export function LibraryGameDetails({
           {activeJob ? (
             <p className="game-modal__install-state">
               <span aria-hidden="true" />
-              {installStatusLabel(activeJob.status)}
+              {installStatusLabel(activeJob.status, language)}
             </p>
           ) : null}
 
           {installed ? (
-            <section className="game-launch-panel" aria-label="Lanzamiento">
+            <section className="game-launch-panel" aria-label={t('Lanzamiento')}>
               <div className="game-launch-panel__head">
                 <div>
-                  <p className="game-launch-panel__eyebrow">Lanzamiento</p>
-                  <h3>{running ? 'Juego en ejecución' : 'Proton y ejecución'}</h3>
+                  <p className="game-launch-panel__eyebrow">{t('Lanzamiento')}</p>
+                  <h3>{running ? t('Juego en ejecución') : t('Proton y ejecución')}</h3>
                 </div>
                 {runningGame ? (
                   <span className="game-launch-panel__running">
@@ -526,8 +565,8 @@ export function LibraryGameDetails({
               <label className="install-field" htmlFor="game-proton">
                 <span className="install-field__label">
                   {compatibility?.requiresXodusRuntime
-                    ? 'Proton para DXVK/VKD3D'
-                    : 'Versión de Proton'}
+                    ? t('Proton para DXVK/VKD3D')
+                    : t('Versión de Proton')}
                 </span>
                 <select
                   id="game-proton"
@@ -536,7 +575,7 @@ export function LibraryGameDetails({
                   disabled={busy || running}
                 >
                   <option value="">
-                    Automático
+                    {t('Automático')}
                     {defaultProton ? ` — ${defaultProton.name}` : ''}
                   </option>
                   {protons.map((proton) => (
@@ -549,7 +588,7 @@ export function LibraryGameDetails({
 
               <label className="install-field" htmlFor="game-launch-options">
                 <span className="install-field__label">
-                  Opciones de lanzamiento
+                  {t('Opciones de lanzamiento')}
                 </span>
                 <input
                   id="game-launch-options"
@@ -570,14 +609,15 @@ export function LibraryGameDetails({
                 />
               </label>
               <p className="game-launch-panel__hint">
-                Argumentos extra para el ejecutable, como en Steam. Separa los
-                argumentos con espacios; usa comillas para valores con espacios.
+                {t(
+                  'Argumentos extra para el ejecutable, como en Steam. Separa los argumentos con espacios; usa comillas para valores con espacios.'
+                )}
               </p>
 
               {compatibility?.requiresXodusRuntime ? (
                 <div className="game-launch-panel__toggle">
                   <span className="install-field__label">
-                    Guardados en la nube
+                    {t('Guardados en la nube')}
                   </span>
                   <label className="game-launch-panel__toggle-row">
                     <input
@@ -590,8 +630,12 @@ export function LibraryGameDetails({
                     />
                     <span>
                       {cloudSaveSync
-                        ? 'Sincronizar al iniciar. La primera carga puede tardar varios minutos.'
-                        : 'Omitir la descarga masiva y usar la caché local.'}
+                        ? t(
+                            'Sincronizar al iniciar. La primera carga puede tardar varios minutos.'
+                          )
+                        : t(
+                            'Omitir la descarga masiva y usar la caché local.'
+                          )}
                     </span>
                   </label>
                 </div>
@@ -599,14 +643,15 @@ export function LibraryGameDetails({
 
               {protons.length === 0 ? (
                 <div className="inline-alert" role="alert">
-                  No hay versiones de Proton en{' '}
-                  <code>~/.local/share/Steam/compatibilitytools.d</code>.
+                  {t('No hay versiones de Proton en {path}.', {
+                    path: '~/.local/share/Steam/compatibilitytools.d'
+                  })}
                 </div>
               ) : null}
 
               {loadingCompatibility ? (
                 <p className="game-launch-panel__hint">
-                  Analizando ejecutable y compatibilidad…
+                  {t('Analizando ejecutable y compatibilidad…')}
                 </p>
               ) : null}
 
@@ -615,14 +660,14 @@ export function LibraryGameDetails({
                   <div className="game-launch-panel__badges">
                     {compatibility.labels.map((label) => (
                       <span className="chip" key={label}>
-                        {label}
+                        {t(label)}
                       </span>
                     ))}
                     {compatibility.eacRuntime ? (
-                      <span className="chip">EAC runtime instalado</span>
+                      <span className="chip">{t('EAC runtime instalado')}</span>
                     ) : null}
                     {compatibility.battlEyeRuntime ? (
-                      <span className="chip">BattlEye runtime instalado</span>
+                      <span className="chip">{t('BattlEye runtime instalado')}</span>
                     ) : null}
                   </div>
                   {compatibility.warnings.map((warning) => (
@@ -632,7 +677,7 @@ export function LibraryGameDetails({
                       key={warning}
                     >
                       <AlertTriangle size={14} aria-hidden="true" />
-                      {warning}
+                      {t(warning)}
                     </div>
                   ))}
                 </>
@@ -640,12 +685,12 @@ export function LibraryGameDetails({
 
               {error ? (
                 <div className="inline-alert" role="alert">
-                  {error}
+                  {t(error)}
                 </div>
               ) : launchError ? (
                 <div className="inline-alert" role="alert">
                   <AlertTriangle size={14} aria-hidden="true" />
-                  {launchError.message}
+                  {t(launchError.message)}
                 </div>
               ) : null}
 
@@ -658,7 +703,7 @@ export function LibraryGameDetails({
                     disabled={busy}
                   >
                     <Square size={15} fill="currentColor" />
-                    Detener
+                    {t('Detener')}
                   </button>
                 ) : (
                   <button
@@ -675,7 +720,7 @@ export function LibraryGameDetails({
                     }
                   >
                     <Play size={16} fill="currentColor" />
-                    {busy ? 'Iniciando…' : 'Jugar'}
+                    {busy ? t('Iniciando…') : t('Jugar')}
                   </button>
                 )}
                 <button
@@ -684,7 +729,7 @@ export function LibraryGameDetails({
                   onClick={openFolder}
                 >
                   <FolderOpen size={16} />
-                  Abrir carpeta
+                  {t('Abrir carpeta')}
                 </button>
                 <button
                   type="button"
@@ -692,7 +737,7 @@ export function LibraryGameDetails({
                   onClick={() => void loadLog()}
                 >
                   <Terminal size={14} />
-                  Ver registro
+                  {t('Ver registro')}
                 </button>
                 {onUninstall && installJob ? (
                   <button
@@ -702,12 +747,12 @@ export function LibraryGameDetails({
                     disabled={busy || running}
                     title={
                       running
-                        ? 'Detén el juego antes de desinstalarlo.'
+                        ? t('Detén el juego antes de desinstalarlo.')
                         : undefined
                     }
                   >
                     <Trash2 size={14} />
-                    Desinstalar
+                    {t('Desinstalar')}
                   </button>
                 ) : null}
               </div>
@@ -719,21 +764,27 @@ export function LibraryGameDetails({
               <p className="game-launch-panel__hint">
                 {compatibility?.requiresXodusRuntime
                   ? cloudSaveSync
-                    ? 'Este juego GDK usa el runtime experimental de Xodus (runtime Standard de Nexus + bridge TCP de xodus-service). La sincronización de guardados en la nube está activada; la primera carga puede tardar varios minutos. Si se queda en “CARGANDO… ESPERA”, desactívala arriba. El Proton seleccionado solo aporta DXVK/VKD3D.'
-                    : 'Este juego GDK usa el runtime experimental de Xodus (runtime Standard de Nexus + bridge TCP de xodus-service). La descarga masiva de guardados está desactivada; se usa la caché local. El Proton seleccionado solo aporta DXVK/VKD3D.'
-                  : 'El lanzamiento usa el backend local de Xodus para materializar el ejecutable y Proton para ejecutarlo. Cambiar de Proton reutiliza el prefijo de Xodus y puede actualizarlo; la compatibilidad con anticheat y DRM depende del juego.'}
+                    ? t(
+                        'Este juego GDK usa el runtime experimental de Xodus (runtime Standard de Nexus + bridge TCP de xodus-service). La sincronización de guardados en la nube está activada; la primera carga puede tardar varios minutos. Si se queda en “CARGANDO… ESPERA”, desactívala arriba. El Proton seleccionado solo aporta DXVK/VKD3D.'
+                      )
+                    : t(
+                        'Este juego GDK usa el runtime experimental de Xodus (runtime Standard de Nexus + bridge TCP de xodus-service). La descarga masiva de guardados está desactivada; se usa la caché local. El Proton seleccionado solo aporta DXVK/VKD3D.'
+                      )
+                  : t(
+                      'El lanzamiento usa el backend local de Xodus para materializar el ejecutable y Proton para ejecutarlo. Cambiar de Proton reutiliza el prefijo de Xodus y puede actualizarlo; la compatibilidad con anticheat y DRM depende del juego.'
+                    )}
               </p>
             </section>
           ) : null}
 
           {installed && !bundle ? (
-            <section className="game-content" aria-label="Complementos">
+            <section className="game-content" aria-label={t('Complementos')}>
               <div className="game-content__head">
                 <div>
                   <p className="game-launch-panel__eyebrow">
-                    Contenido adicional
+                    {t('Contenido adicional')}
                   </p>
-                  <h3>Complementos</h3>
+<h3>{t('Complementos')}</h3>
                 </div>
                 <button
                   type="button"
@@ -745,25 +796,25 @@ export function LibraryGameDetails({
                     size={13}
                     className={contentLoading ? 'icon-spin' : undefined}
                   />
-                  {contentLoading ? 'Buscando…' : 'Buscar'}
+                  {contentLoading ? t('Buscando…') : t('Buscar')}
                 </button>
               </div>
 
               {contentError ? (
                 <div className="inline-alert" role="alert">
-                  {contentError}
+                  {t(contentError)}
                 </div>
               ) : null}
 
               {contentLoading && addons.length === 0 ? (
                 <p className="game-content__empty">
-                  Buscando complementos en Microsoft Store…
+                  {t('Buscando complementos en Microsoft Store…')}
                 </p>
               ) : gameContent &&
                 addons.length === 0 &&
                 !contentError ? (
                 <p className="game-content__empty">
-                  Microsoft Store no ha devuelto complementos para este juego.
+                  {t('Microsoft Store no ha devuelto complementos para este juego.')}
                 </p>
               ) : null}
 
@@ -795,10 +846,10 @@ export function LibraryGameDetails({
                           <h4>{addon.title}</h4>
                           <p className="game-content__meta">
                             {addon.sizeBytes
-                              ? formatBytes(addon.sizeBytes)
-                              : 'Tamaño desconocido'}
+                              ? formatBytes(addon.sizeBytes, language)
+                              : t('Tamaño desconocido')}
                             {' · '}
-                            {addonStatusLabel(status)}
+                            {addonStatusLabel(status, language)}
                           </p>
                           {active ? (
                             <div
@@ -807,7 +858,7 @@ export function LibraryGameDetails({
                               aria-valuemin={0}
                               aria-valuemax={100}
                               aria-valuenow={Math.round(progress)}
-                              aria-label={`Progreso de ${addon.title}`}
+                              aria-label={t('Progreso de {title}', { title: addon.title })}
                             >
                               <span
                                 style={{
@@ -818,9 +869,11 @@ export function LibraryGameDetails({
                           ) : null}
                           {status === 'error' ? (
                             <p className="game-content__error">
-                              {job?.error ??
-                                addon.error ??
-                                'No se pudo instalar el complemento.'}
+                              {t(
+                                job?.error ??
+                                  addon.error ??
+                                  'No se pudo instalar el complemento.'
+                              )}
                             </p>
                           ) : null}
                         </div>
@@ -830,7 +883,7 @@ export function LibraryGameDetails({
                             <>
                               <span className="chip chip--installed">
                                 <CheckCircle2 size={11} aria-hidden="true" />
-                                Instalado
+                                {t('Instalado')}
                               </span>
                               {job ? (
                                 <button
@@ -840,12 +893,14 @@ export function LibraryGameDetails({
                                   disabled={busy || running}
                                   title={
                                     running
-                                      ? 'Detén el juego antes de desinstalar el complemento.'
+                                      ? t(
+                                          'Detén el juego antes de desinstalar el complemento.'
+                                        )
                                       : undefined
                                   }
                                 >
                                   <Trash2 size={13} />
-                                  Desinstalar
+                                  {t('Desinstalar')}
                                 </button>
                               ) : null}
                             </>
@@ -863,7 +918,7 @@ export function LibraryGameDetails({
                                   disabled={busy || !job}
                                 >
                                   <Play size={13} fill="currentColor" />
-                                  Reanudar
+                                  {t('Reanudar')}
                                 </button>
                               ) : (
                                 <button
@@ -881,7 +936,7 @@ export function LibraryGameDetails({
                                   }
                                 >
                                   <Pause size={13} />
-                                  Pausar
+                                  {t('Pausar')}
                                 </button>
                               )}
                               <button
@@ -895,7 +950,7 @@ export function LibraryGameDetails({
                                 disabled={busy || !job}
                               >
                                 <X size={13} />
-                                Cancelar
+                                {t('Cancelar')}
                               </button>
                             </>
                           ) : (
@@ -907,7 +962,9 @@ export function LibraryGameDetails({
                                 disabled={busy || running}
                                 title={
                                   running
-                                    ? 'Detén el juego antes de instalar el complemento.'
+                                    ? t(
+                                        'Detén el juego antes de instalar el complemento.'
+                                      )
                                     : undefined
                                 }
                               >
@@ -919,8 +976,8 @@ export function LibraryGameDetails({
                                 {busy
                                   ? 'Preparando…'
                                   : status === 'error'
-                                    ? 'Reintentar'
-                                    : 'Instalar'}
+                                    ? t('Reintentar')
+                                    : t('Instalar')}
                               </button>
                               {status === 'error' && job ? (
                                 <button
@@ -932,7 +989,7 @@ export function LibraryGameDetails({
                                   disabled={busy}
                                 >
                                   <X size={13} />
-                                  Cancelar
+                                  {t('Cancelar')}
                                 </button>
                               ) : null}
                             </>
@@ -945,9 +1002,9 @@ export function LibraryGameDetails({
               ) : null}
 
               <p className="game-launch-panel__hint">
-                Los complementos compatibles se descargan como contenido del
-                juego base y se montan al iniciar. La licencia la verifica el
-                backend de Xodus; Linuxbox no la elude.
+                {t(
+                  'Los complementos compatibles se descargan como contenido del juego base y se montan al iniciar. La licencia la verifica el backend de Xodus; Linuxbox no la elude.'
+                )}
               </p>
             </section>
           ) : null}
@@ -961,17 +1018,21 @@ export function LibraryGameDetails({
                   onClick={() => onSelectGame(baseGame)}
                 >
                   <Play size={16} fill="currentColor" />
-                  Abrir {baseGame.title}
+                  {t('Abrir {title}', { title: baseGame.title })}
                 </button>
               ) : (
                 <button
                   type="button"
                   className="btn btn--ghost"
                   disabled
-                  title={game.unsupportedReason}
+                  title={
+                    game.unsupportedReason
+                      ? t(game.unsupportedReason)
+                      : undefined
+                  }
                 >
                   <Info size={16} />
-                  Edición
+                  {t('Edición')}
                 </button>
               )
             ) : unsupported ? (
@@ -979,10 +1040,14 @@ export function LibraryGameDetails({
                 type="button"
                 className="btn btn--ghost"
                 disabled
-                title={game.unsupportedReason}
+                title={
+                  game.unsupportedReason
+                    ? t(game.unsupportedReason)
+                    : undefined
+                }
               >
                 <Download size={16} />
-                No compatible
+                {t('No compatible')}
               </button>
             ) : (
               <button
@@ -991,23 +1056,27 @@ export function LibraryGameDetails({
                 onClick={onInstall}
               >
                 <Download size={16} />
-                Instalar
+                {t('Instalar')}
               </button>
             )}
             <button type="button" className="btn btn--ghost" onClick={openStore}>
               <ExternalLink size={16} />
-              Abrir en Microsoft Store
+              {t('Abrir en Microsoft Store')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={onClose}>
-              Cerrar
+              {t('Cerrar')}
             </button>
           </div>
 
           <p className="game-modal__note">
             <Info size={14} aria-hidden="true" />
             {installed
-              ? 'La licencia y el ejecutable se preparan con el adaptador temporal de Xodus; Proton se elige por juego.'
-              : 'La instalación usa el adaptador temporal de Xodus y queda pendiente de sustituirse por una implementación nativa.'}
+              ? t(
+                  'La licencia y el ejecutable se preparan con el adaptador temporal de Xodus; Proton se elige por juego.'
+                )
+              : t(
+                  'La instalación usa el adaptador temporal de Xodus y queda pendiente de sustituirse por una implementación nativa.'
+                )}
           </p>
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { AuthState, Page } from '../../shared/types';
 import { initials } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 import { LinuxboxMark } from './LinuxboxMark';
 
 const ITEMS: Array<{
@@ -30,11 +31,12 @@ interface RailProps {
 }
 
 export function Rail({ page, auth, onNavigate, onAccountClick }: RailProps) {
+  const { t } = useI18n();
   const profile = auth.profile;
   const signedIn = auth.status === 'signed-in' && profile;
 
   return (
-    <aside className="rail" aria-label="Navegación principal">
+    <aside className="rail" aria-label={t('Navegación principal')}>
       <div className="rail__brand" aria-hidden="true">
         <LinuxboxMark size={22} />
       </div>
@@ -47,10 +49,10 @@ export function Rail({ page, auth, onNavigate, onAccountClick }: RailProps) {
             className="rail__item"
             aria-current={page === target ? 'page' : undefined}
             onClick={() => onNavigate(target)}
-            title={label}
+            title={t(label)}
           >
             <Icon size={21} strokeWidth={1.7} />
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </button>
         ))}
       </nav>
@@ -59,7 +61,7 @@ export function Rail({ page, auth, onNavigate, onAccountClick }: RailProps) {
         type="button"
         className="rail__account"
         onClick={onAccountClick}
-        title={signedIn ? `Cuenta de ${profile.gamertag}` : 'Iniciar sesión'}
+        title={signedIn ? t('Cuenta de {gamertag}', { gamertag: profile.gamertag }) : t('Iniciar sesión')}
       >
         <span className="rail__avatar">
           {signedIn ? (
@@ -85,7 +87,7 @@ export function Rail({ page, auth, onNavigate, onAccountClick }: RailProps) {
           ) : null}
         </span>
         <span className="rail__account-label">
-          {signedIn ? profile.gamertag : 'Acceder'}
+          {signedIn ? profile.gamertag : t('Acceder')}
         </span>
       </button>
     </aside>

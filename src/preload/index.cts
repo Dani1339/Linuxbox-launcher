@@ -9,6 +9,7 @@ import type {
   InstallOptions,
   InstallRequest,
   LauncherApi,
+  LibraryGame,
   LibraryState,
   ProtonVersion,
   RunningGame,
@@ -39,6 +40,8 @@ const api: LauncherApi = {
     ipcRenderer.invoke('library:get') as Promise<LibraryState>,
   refreshLibrary: () =>
     ipcRenderer.invoke('library:refresh') as Promise<LibraryState>,
+  addManualGame: (productId: string) =>
+    ipcRenderer.invoke('library:add-manual', productId) as Promise<LibraryGame>,
   getStoreRecommendations: () =>
     ipcRenderer.invoke('store:recommendations') as Promise<StoreRecommendations>,
   getInstallOptions: (productId?: string) =>

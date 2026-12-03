@@ -8,11 +8,13 @@ import type {
   RunningGame
 } from '../../shared/types';
 import { DISCOVER_GAMES, type Game } from '../data/catalog';
+import { localizeDemoGame } from '../data/demo-i18n';
 import { GameTile } from '../components/GameTile';
 import { MicrosoftMark } from '../components/MicrosoftMark';
 import { RecentGameCard } from '../components/RecentGameCard';
 import { Shelf } from '../components/Shelf';
 import { api } from '../lib/api';
+import { useI18n } from '../lib/i18n';
 import { formatLastPlayed } from '../lib/format';
 import {
   buildRecentGames,
@@ -37,11 +39,9 @@ interface HomePageProps {
 
 function cleanError(reason: unknown): string {
   const message = reason instanceof Error ? reason.message : '';
-  return (
-    message.replace(
-      /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
-      ''
-    ) || 'No se pudo iniciar el juego.'
+  return message.replace(
+    /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
+    ''
   );
 }
 
@@ -57,6 +57,7 @@ export function HomePage({
   onNavigateLibrary,
   onNotify
 }: HomePageProps) {
+  const { t, language } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const recentGames = useMemo<RecentGame[]>(
@@ -77,11 +78,17 @@ export function HomePage({
     try {
       const running = await api.launchGame(game.productId);
       onNotify(
-        `Iniciando ${game.title} con ${running.protonName}.`,
+        t('Iniciando {title} con {proton}.', {
+          title: game.title,
+          proton: running.protonName
+        }),
         'success'
       );
     } catch (reason) {
-      onNotify(cleanError(reason), 'error');
+      onNotify(
+        t(cleanError(reason) || 'No se pudo iniciar el juego.'),
+        'error'
+      );
     } finally {
       setBusyId(null);
     }
@@ -91,9 +98,9 @@ export function HomePage({
     setBusyId(game.productId);
     try {
       await api.stopGame(game.productId);
-      onNotify(`Deteniendo ${game.title}…`, 'info');
+      onNotify(t('Deteniendo {title}…', { title: game.title }), 'info');
     } catch {
-      onNotify('No se pudo detener el juego.', 'error');
+      onNotify(t('No se pudo detener el juego.'), 'error');
     } finally {
       setBusyId(null);
     }
@@ -121,17 +128,18 @@ export function HomePage({
           <div className="home-hero__content">
             <span className="chip">
               <Gamepad2 size={12} aria-hidden="true" />
-              {formatLastPlayed(heroGame.lastPlayedAt) ?? 'Jugado recientemente'}
+              {formatLastPlayed(heroGame.lastPlayedAt, language) ??
+                t('Jugado recientemente')}
             </span>
             <h1 id="featured-title">{heroGame.title}</h1>
             <p className="home-hero__tagline">
-              {heroGame.developer ?? 'Instalado en Linuxbox'}
+              {heroGame.developer ?? t('Instalado en Linuxbox')}
             </p>
             <div className="home-hero__meta">
               <span>
-                {heroGame.installed ? 'Instalado' : 'En tu biblioteca'}
+                {heroGame.installed ? t('Instalado') : t('En tu biblioteca')}
               </span>
-              {heroGame.running ? <span>Jugando ahora</span> : null}
+              {heroGame.running ? <span>{t('Jugando ahora')}</span> : null}
             </div>
             <div className="home-hero__actions">
               {heroGame.running ? (
@@ -148,15 +156,15 @@ export function HomePage({
                       <Square size={16} fill="currentColor" aria-hidden="true" />
                     )}
                     {busyId === heroGame.productId
-                      ? 'Deteniendo…'
-                      : 'Detener'}
+                      ? t('Deteniendo…')
+                      : t('Detener')}
                   </button>
                   <button
                     type="button"
                     className="btn btn--ghost"
                     onClick={onNavigateLibrary}
                   >
-                    Ver biblioteca
+                    {t('Ver biblioteca')}
                   </button>
                 </>
               ) : heroGame.installed ? (
@@ -173,15 +181,15 @@ export function HomePage({
                       <Play size={16} fill="currentColor" aria-hidden="true" />
                     )}
                     {busyId === heroGame.productId
-                      ? 'Iniciando…'
-                      : 'Jugar'}
+                      ? t('Iniciando…')
+                      : t('Jugar')}
                   </button>
                   <button
                     type="button"
                     className="btn btn--ghost"
                     onClick={onNavigateLibrary}
                   >
-                    Ver biblioteca
+                    {t('Ver biblioteca')}
                   </button>
                 </>
               ) : (
@@ -191,7 +199,7 @@ export function HomePage({
                   onClick={onNavigateLibrary}
                 >
                   <Gamepad2 size={16} aria-hidden="true" />
-                  Abrir biblioteca
+                  {t('Abrir biblioteca')}
                 </button>
               )}
             </div>
@@ -200,7 +208,7 @@ export function HomePage({
             <img
               className="home-hero__cover"
               src={heroGame.coverUrl}
-              alt={`Portada de ${heroGame.title}`}
+              alt={t('Portada de {title}', { title: heroGame.title })}
               onError={(event) => {
                 event.currentTarget.style.display = 'none';
               }}
@@ -218,10 +226,11 @@ export function HomePage({
               <Gamepad2 size={12} aria-hidden="true" />
               Linuxbox
             </span>
-            <h1 id="featured-title">Tu biblioteca, lista para jugar.</h1>
+            <h1 id="featured-title">{t('Tu biblioteca, lista para jugar.')}</h1>
             <p className="home-hero__tagline">
-              Abre tu biblioteca para instalar o lanzar tus juegos de Microsoft
-              Store.
+              {t(
+                'Abre tu biblioteca para instalar o lanzar tus juegos de Microsoft Store.'
+              )}
             </p>
             <div className="home-hero__actions">
               <button
@@ -230,14 +239,14 @@ export function HomePage({
                 onClick={onNavigateLibrary}
               >
                 <Gamepad2 size={16} aria-hidden="true" />
-                Abrir biblioteca
+                {t('Abrir biblioteca')}
               </button>
               <button
                 type="button"
                 className="btn btn--ghost"
                 onClick={onNavigateStore}
               >
-                Ir a la tienda
+                {t('Ir a la tienda')}
               </button>
             </div>
           </div>
@@ -251,10 +260,11 @@ export function HomePage({
               <MicrosoftMark size={24} />
             </span>
             <div className="account-banner__copy">
-              <h2 id="account-banner-title">Conecta tu cuenta de Microsoft</h2>
+              <h2 id="account-banner-title">{t('Conecta tu cuenta de Microsoft')}</h2>
               <p>
-                Tu biblioteca de Xbox, tus logros y tus licencias en un solo
-                lugar. La tienda seguirá disponible sin iniciar sesión.
+                {t(
+                  'Tu biblioteca de Xbox, tus logros y tus licencias en un solo lugar. La tienda seguirá disponible sin iniciar sesión.'
+                )}
               </p>
             </div>
             <button
@@ -262,14 +272,16 @@ export function HomePage({
               className="btn btn--primary"
               onClick={onOpenAuth}
             >
-              Iniciar sesión
+              {t('Iniciar sesión')}
             </button>
           </section>
         ) : null}
 
         <Shelf
-          title="Últimos jugados"
-          actionLabel={recentGames.length > 0 ? 'Ver biblioteca' : undefined}
+          title={t('Últimos jugados')}
+          actionLabel={
+            recentGames.length > 0 ? t('Ver biblioteca') : undefined
+          }
           onAction={
             recentGames.length > 0 ? onNavigateLibrary : undefined
           }
@@ -297,10 +309,11 @@ export function HomePage({
             <div className="recent-empty">
               <Gamepad2 size={22} strokeWidth={1.5} aria-hidden="true" />
               <div className="recent-empty__copy">
-                <strong>Aún no hay partidas recientes</strong>
+                <strong>{t('Aún no hay partidas recientes')}</strong>
                 <p>
-                  Cuando juegues desde Linuxbox, tus últimos juegos aparecerán
-                  aquí.
+                  {t(
+                    'Cuando juegues desde Linuxbox, tus últimos juegos aparecerán aquí.'
+                  )}
                 </p>
               </div>
               <button
@@ -308,21 +321,28 @@ export function HomePage({
                 className="btn btn--ghost btn--small"
                 onClick={onNavigateLibrary}
               >
-                Abrir biblioteca
+                {t('Abrir biblioteca')}
               </button>
             </div>
           )}
         </Shelf>
 
         <Shelf
-          title="Descubre algo nuevo"
-          actionLabel="Ir a la tienda"
+          title={t('Descubre algo nuevo')}
+          actionLabel={t('Ir a la tienda')}
           onAction={onNavigateStore}
         >
           <div className="game-grid game-grid--discover">
-            {DISCOVER_GAMES.map((game) => (
-              <GameTile key={game.id} game={game} onOpen={onOpenGame} />
-            ))}
+            {DISCOVER_GAMES.map((game) => {
+              const localized = localizeDemoGame(game, language);
+              return (
+                <GameTile
+                  key={localized.id}
+                  game={localized}
+                  onOpen={onOpenGame}
+                />
+              );
+            })}
           </div>
         </Shelf>
 
@@ -335,10 +355,9 @@ export function HomePage({
             )}
           </span>
           <p>
-            El destacado y «Últimos jugados» usan tus partidas reales de
-            Linuxbox; la tienda muestra recomendados reales de Microsoft Store.
-            «Descubre algo nuevo» sigue siendo demostración; la compra y la
-            instalación desde la tienda llegarán más adelante.
+            {t(
+              'El destacado y «Últimos jugados» usan tus partidas reales de Linuxbox; la tienda muestra recomendados reales de Microsoft Store. «Descubre algo nuevo» sigue siendo demostración; la compra y la instalación desde la tienda llegarán más adelante.'
+            )}
           </p>
         </section>
       </div>

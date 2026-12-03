@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import type { Page } from '../../shared/types';
 import { api } from '../lib/api';
+import { useI18n } from '../lib/i18n';
 import { LinuxboxMark } from './LinuxboxMark';
 
 const PAGE_LABELS: Record<Page, string> = {
@@ -18,6 +19,7 @@ interface TitlebarProps {
 }
 
 export function Titlebar({ page, version }: TitlebarProps) {
+  const { t } = useI18n();
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function Titlebar({ page, version }: TitlebarProps) {
         onDoubleClick={toggleMaximize}
         aria-hidden="true"
       >
-        <span className="titlebar__page">{PAGE_LABELS[page]}</span>
+        <span className="titlebar__page">{t(PAGE_LABELS[page])}</span>
       </div>
 
       <div className="titlebar__status">
@@ -74,7 +76,7 @@ export function Titlebar({ page, version }: TitlebarProps) {
         <button
           type="button"
           className="window-control"
-          aria-label="Minimizar"
+          aria-label={t('Minimizar')}
           onClick={() => api.windowMinimize()}
         >
           <Minus size={15} strokeWidth={1.8} />
@@ -82,7 +84,7 @@ export function Titlebar({ page, version }: TitlebarProps) {
         <button
           type="button"
           className="window-control"
-          aria-label={maximized ? 'Restaurar' : 'Maximizar'}
+          aria-label={maximized ? t('Restaurar') : t('Maximizar')}
           onClick={toggleMaximize}
         >
           {maximized ? (
@@ -94,7 +96,7 @@ export function Titlebar({ page, version }: TitlebarProps) {
         <button
           type="button"
           className="window-control window-control--close"
-          aria-label="Cerrar"
+          aria-label={t('Cerrar')}
           onClick={() => api.windowClose()}
         >
           <X size={16} strokeWidth={1.8} />

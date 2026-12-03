@@ -1,3 +1,5 @@
+import type { Language } from './i18n.js';
+
 export type Page = 'home' | 'store' | 'library' | 'downloads' | 'settings';
 
 export interface XboxProfile {
@@ -57,6 +59,7 @@ export interface AuthState {
 
 export interface Settings {
   reduceMotion: boolean;
+  language: Language;
 }
 
 export type LibraryStatus = 'signed-out' | 'loading' | 'ready' | 'error';
@@ -81,6 +84,8 @@ export interface LibraryGame {
   bundle?: boolean;
   /** Store products bundled by this edition, when the catalog declares them. */
   bundledProductIds?: string[];
+  /** Added by the user because Microsoft's automatic list did not include it. */
+  manual?: boolean;
   kind: 'owned';
 }
 
@@ -322,6 +327,7 @@ export interface LauncherApi {
   refreshAccount(): Promise<AuthState>;
   getLibrary(): Promise<LibraryState>;
   refreshLibrary(): Promise<LibraryState>;
+  addManualGame(productId: string): Promise<LibraryGame>;
   getStoreRecommendations(): Promise<StoreRecommendations>;
   authorizeStore(): Promise<AuthState>;
   cancelStoreAuthorization(): Promise<AuthState>;

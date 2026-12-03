@@ -14,12 +14,13 @@ import { Shelf } from '../components/Shelf';
 import { StoreGameCard } from '../components/StoreGameCard';
 import { StoreGameDetails } from '../components/StoreGameDetails';
 import { api } from '../lib/api';
+import { useI18n } from '../lib/i18n';
 
 function cleanError(reason: unknown): string {
   const message =
     reason instanceof Error
       ? reason.message
-      : 'No se pudieron cargar los recomendados de Microsoft Store.';
+      : '';
   return message.replace(
     /^Error invoking remote method '[^']+':\s*(Error:\s*)?/,
     ''
@@ -27,11 +28,12 @@ function cleanError(reason: unknown): string {
 }
 
 function StoreLoading() {
+  const { t } = useI18n();
   return (
     <div className="store-loading" aria-busy="true" aria-live="polite">
       <p className="store-loading__label">
         <span className="spinner spinner--small" aria-hidden="true" />
-        Cargando recomendados de Microsoft Store…
+        {t('Cargando recomendados de Microsoft Store…')}
       </p>
       <div className="game-grid game-grid--store">
         {Array.from({ length: 8 }, (_, index) => (
@@ -53,23 +55,27 @@ function StoreError({
   message?: string;
   onRetry: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="empty-state store-error">
       <StoreIcon size={28} strokeWidth={1.5} aria-hidden="true" />
-      <h2>No se pudieron cargar los recomendados</h2>
+      <h2>{t('No se pudieron cargar los recomendados')}</h2>
       <p>
         {message ??
-          'Comprueba tu conexión e inténtalo de nuevo. La tienda no necesita iniciar sesión.'}
+          t(
+            'Comprueba tu conexión e inténtalo de nuevo. La tienda no necesita iniciar sesión.'
+          )}
       </p>
       <button type="button" className="btn btn--ghost" onClick={onRetry}>
         <RefreshCw size={14} aria-hidden="true" />
-        Reintentar
+        {t('Reintentar')}
       </button>
     </div>
   );
 }
 
 export function StorePage() {
+  const { t, language } = useI18n();
   const [recommendations, setRecommendations] =
     useState<StoreRecommendations | null>(null);
   const [selected, setSelected] = useState<StoreRecommendation | null>(null);
@@ -90,14 +96,21 @@ export function StorePage() {
         setRecommendations(result);
         if (result.status === 'error') {
           setError(
-            result.error ??
-              'No se pudieron cargar los recomendados de Microsoft Store.'
+            t(
+              result.error ??
+                'No se pudieron cargar los recomendados de Microsoft Store.'
+            )
           );
         }
       })
       .catch((reason: unknown) => {
         if (!cancelled) {
-          setError(cleanError(reason));
+          setError(
+            t(
+              cleanError(reason) ||
+                'No se pudieron cargar los recomendados de Microsoft Store.'
+            )
+          );
         }
       })
       .finally(() => {
@@ -108,7 +121,7 @@ export function StorePage() {
     return () => {
       cancelled = true;
     };
-  }, [revision]);
+  }, [revision, language]);
 
   const retry = (): void => {
     setRevision((value) => value + 1);
@@ -128,9 +141,14 @@ export function StorePage() {
   ).length;
   const aside =
     recommendations?.status === 'ready' && products.length > 0
-      ? `${products.length} títulos${
+      ? `${products.length === 1
+          ? t('{count} título', { count: products.length })
+          : t('{count} títulos', { count: products.length })}${
           dealCount > 0
-            ? ` · ${dealCount} ${dealCount === 1 ? 'oferta' : 'ofertas'}`
+            ? ` · ${t(
+                dealCount === 1 ? '{count} oferta' : '{count} ofertas',
+                { count: dealCount }
+              )}`
             : ''
         } · ${recommendations.source}`
       : 'Microsoft Store';
@@ -138,8 +156,10 @@ export function StorePage() {
   return (
     <div className="page store-page">
       <PageHeader
-        title="Tienda"
-        subtitle="Juegos recomendados de Microsoft Store para descubrir en Linux. Solo consulta."
+        title={t('Tienda')}
+        subtitle={t(
+          'Juegos recomendados de Microsoft Store para descubrir en Linux. Solo consulta.'
+        )}
         aside={<span>{aside}</span>}
       />
 
@@ -169,13 +189,13 @@ export function StorePage() {
                   ) : (
                     <RefreshCw size={13} aria-hidden="true" />
                   )}
-                  {loading ? 'Actualizando…' : 'Reintentar'}
+                  {loading ? t('Actualizando…') : t('Reintentar')}
                 </button>
               </div>
             ) : null}
 
             {featured.length > 0 ? (
-              <Shelf title="Destacados">
+              <Shelf title={t('Destacados')}>
                 <div className="game-grid game-grid--continue">
                   {featured.map((game) => (
                     <StoreGameCard
@@ -192,7 +212,9 @@ export function StorePage() {
             {rest.length > 0 ? (
               <Shelf
                 title={
-                  featured.length > 0 ? 'Recomendados' : 'Juegos recomendados'
+                  featured.length > 0
+                    ? t('Recomendados')
+                    : t('Juegos recomendados')
                 }
               >
                 <div className="game-grid game-grid--store">
@@ -210,8 +232,9 @@ export function StorePage() {
 
           <p className="store-note">
             <Info size={14} aria-hidden="true" />
-            Selección pública de Microsoft Store. Los precios pueden variar;
-            esta página no realiza compras ni instalaciones.
+            {t(
+              'Selección pública de Microsoft Store. Los precios pueden variar; esta página no realiza compras ni instalaciones.'
+            )}
           </p>
         </>
       ) : null}

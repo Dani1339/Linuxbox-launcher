@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ExternalLink, Gamepad2, Info, Star, X } from 'lucide-react';
 import type { StoreRecommendation } from '../../shared/types';
 import { api } from '../lib/api';
+import { useI18n } from '../lib/i18n';
 import { Modal } from './Modal';
 
 interface StoreGameDetailsProps {
@@ -9,17 +10,23 @@ interface StoreGameDetailsProps {
   onClose: () => void;
 }
 
-function formatRating(value: number | undefined): string | undefined {
+function formatRating(
+  value: number | undefined,
+  locale: string
+): string | undefined {
   if (!value) {
     return undefined;
   }
-  return value.toLocaleString('es-ES', {
+  return value.toLocaleString(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1
   });
 }
 
-function formatReleaseDate(value: string | undefined): string | undefined {
+function formatReleaseDate(
+  value: string | undefined,
+  locale: string
+): string | undefined {
   if (!value) {
     return undefined;
   }
@@ -27,7 +34,7 @@ function formatReleaseDate(value: string | undefined): string | undefined {
   if (Number.isNaN(date.getTime())) {
     return undefined;
   }
-  return new Intl.DateTimeFormat('es-ES', {
+  return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
@@ -38,18 +45,17 @@ function isIncludedPrice(price: string): boolean {
   return /^(incluido|incluida|gratis|free|included)$/i.test(price.trim());
 }
 
-function passLabel(value: string): string {
-  return /game pass/i.test(value) ? 'Game Pass' : 'Incluido';
-}
-
 export function StoreGameDetails({
   game,
   onClose
 }: StoreGameDetailsProps) {
+  const { t, locale } = useI18n();
+  const passLabel = (value: string): string =>
+    /game pass/i.test(value) ? 'Game Pass' : t('Incluido');
   const [openError, setOpenError] = useState<string | null>(null);
   const cover = game.posterUrl ?? game.coverUrl ?? game.heroUrl;
-  const release = formatReleaseDate(game.releaseDate);
-  const rating = formatRating(game.averageRating);
+  const release = formatReleaseDate(game.releaseDate, locale);
+  const rating = formatRating(game.averageRating, locale);
   const genres = game.categories.slice(0, 3).join(' · ');
   const showPrice = Boolean(game.price && !isIncludedPrice(game.price));
   const hasSale = showPrice && Boolean(game.originalPrice);
@@ -59,10 +65,10 @@ export function StoreGameDetails({
     try {
       const opened = await api.openExternal(game.storeUrl);
       if (!opened) {
-        setOpenError('No se pudo abrir Microsoft Store en el navegador.');
+        setOpenError(t('No se pudo abrir Microsoft Store en el navegador.'));
       }
     } catch {
-      setOpenError('No se pudo abrir Microsoft Store en el navegador.');
+      setOpenError(t('No se pudo abrir Microsoft Store en el navegador.'));
     }
   };
 
@@ -77,7 +83,7 @@ export function StoreGameDetails({
         type="button"
         className="modal__close"
         onClick={onClose}
-        aria-label="Cerrar ficha"
+        aria-label={t('Cerrar ficha')}
         data-autofocus
       >
         <X size={18} />
@@ -86,7 +92,7 @@ export function StoreGameDetails({
       <div className="game-modal__layout">
         <div className="game-modal__media">
           {cover ? (
-            <img src={cover} alt={`Portada de ${game.title}`} />
+            <img src={cover} alt={t('Portada de {title}', { title: game.title })} />
           ) : (
             <div className="game-modal__cover-fallback" aria-hidden="true">
               <Gamepad2 size={72} strokeWidth={1.2} />
@@ -115,21 +121,21 @@ export function StoreGameDetails({
               </span>
             ) : null}
             {hasSale ? (
-              <span className="chip chip--deal" title="Descuento">
+              <span className="chip chip--deal" title={t('Descuento')}>
                 {game.discountPercent
                   ? `−${game.discountPercent}%`
-                  : 'Oferta'}
+                  : t('Oferta')}
               </span>
             ) : null}
             {showPrice ? (
-              <span className="chip chip--price" title="Precio actual">
+              <span className="chip chip--price" title={t('Precio actual')}>
                 {game.price}
               </span>
             ) : null}
             {hasSale ? (
               <span
                 className="chip chip--old-price"
-                title="Precio original"
+                title={t('Precio original')}
               >
                 {game.originalPrice}
               </span>
@@ -149,10 +155,10 @@ export function StoreGameDetails({
               onClick={() => void openStore()}
             >
               <ExternalLink size={16} aria-hidden="true" />
-              Ver en Microsoft Store
+              {t('Ver en Microsoft Store')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={onClose}>
-              Cerrar
+              {t('Cerrar')}
             </button>
           </div>
 
@@ -170,23 +176,24 @@ export function StoreGameDetails({
 
           <dl className="game-modal__facts">
             <div>
-              <dt>Editor</dt>
+              <dt>{t('Editor')}</dt>
               <dd>{game.publisher ?? '—'}</dd>
             </div>
             <div>
-              <dt>Lanzamiento</dt>
+              <dt>{t('Fecha de lanzamiento')}</dt>
               <dd>{release ?? '—'}</dd>
             </div>
             <div>
-              <dt>Categorías</dt>
+              <dt>{t('Categorías')}</dt>
               <dd>{genres || '—'}</dd>
             </div>
           </dl>
 
           <p className="game-modal__note">
             <Info size={14} aria-hidden="true" />
-            Esta ficha solo muestra información pública de Microsoft Store.
-            Linuxbox no compra ni instala desde aquí.
+            {t(
+              'Esta ficha solo muestra información pública de Microsoft Store. Linuxbox no compra ni instala desde aquí.'
+            )}
           </p>
         </div>
       </div>

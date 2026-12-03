@@ -8,12 +8,14 @@ import type {
   InstallOptions,
   InstallRequest,
   LauncherApi,
+  LibraryGame,
   LibraryState,
   ProtonVersion,
   RunningGame,
   Settings,
   StoreRecommendations
 } from '../../shared/types';
+import { DEFAULT_LANGUAGE, normalizeLanguage } from '../../shared/i18n';
 
 const PREVIEW_SETTINGS_KEY = 'linuxbox.preview.settings';
 
@@ -22,14 +24,18 @@ function loadPreviewSettings(): Settings {
     const raw = window.localStorage.getItem(PREVIEW_SETTINGS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Settings>;
-      if (typeof parsed.reduceMotion === 'boolean') {
-        return { reduceMotion: parsed.reduceMotion };
-      }
+      return {
+        reduceMotion:
+          typeof parsed.reduceMotion === 'boolean'
+            ? parsed.reduceMotion
+            : false,
+        language: normalizeLanguage(parsed.language) ?? DEFAULT_LANGUAGE
+      };
     }
   } catch {
     // The preview works without storage.
   }
-  return { reduceMotion: false };
+  return { reduceMotion: false, language: DEFAULT_LANGUAGE };
 }
 
 function createPreviewApi(): LauncherApi {
@@ -97,6 +103,11 @@ function createPreviewApi(): LauncherApi {
     cancelStoreAuthorization: async () => auth,
     getLibrary: async () => library,
     refreshLibrary: async () => library,
+    addManualGame: async (): Promise<LibraryGame> => {
+      throw new Error(
+        'Añadir juegos por ID solo está disponible dentro de la aplicación de escritorio.'
+      );
+    },
     getStoreRecommendations: async (): Promise<StoreRecommendations> => ({
       status: 'error',
       source: 'Microsoft Store',
@@ -219,8 +230,19 @@ function createPreviewApi(): LauncherApi {
     stopGame: async () => {},
     getGameLog: async () => '',
     updateSettings: async (patch) => {
-      if (typeof patch.reduceMotion === 'boolean') {
-        settings = { ...settings, reduceMotion: patch.reduceMotion };
+      if (
+        typeof patch.reduceMotion === 'boolean' ||
+        normalizeLanguage(patch.language) !== null
+      ) {
+        settings = {
+          ...settings,
+          ...(typeof patch.reduceMotion === 'boolean'
+            ? { reduceMotion: patch.reduceMotion }
+            : {}),
+          ...(normalizeLanguage(patch.language)
+            ? { language: normalizeLanguage(patch.language)! }
+            : {})
+        };
         try {
           window.localStorage.setItem(
             PREVIEW_SETTINGS_KEY,

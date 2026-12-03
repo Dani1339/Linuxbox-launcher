@@ -14,6 +14,7 @@ import type {
 } from '../../shared/types';
 import { api } from '../lib/api';
 import { formatBytes } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 import { Modal } from './Modal';
 
 interface InstallGameDialogProps {
@@ -67,6 +68,7 @@ export function InstallGameDialog({
   onClose,
   onQueued
 }: InstallGameDialogProps) {
+  const { t, language } = useI18n();
   const [options, setOptions] = useState<InstallOptions | null>(null);
   const [pathValue, setPathValue] = useState('');
   const [selectedVolumeId, setSelectedVolumeId] = useState('');
@@ -102,7 +104,7 @@ export function InstallGameDialog({
           setError(
             errorMessage(
               reason,
-              'No se pudieron leer los discos del equipo.'
+              t('No se pudieron leer los discos del equipo.')
             )
           );
         }
@@ -179,7 +181,7 @@ export function InstallGameDialog({
         updatePath(picked);
       }
     } catch {
-      setError('No se pudo abrir el selector de carpetas.');
+      setError(t('No se pudo abrir el selector de carpetas.'));
     } finally {
       setChoosing(false);
     }
@@ -199,7 +201,7 @@ export function InstallGameDialog({
       onQueued(job);
     } catch (reason) {
       setError(
-        errorMessage(reason, 'No se pudo preparar la instalación.')
+        t(errorMessage(reason, 'No se pudo preparar la instalación.'))
       );
     } finally {
       setInstalling(false);
@@ -217,7 +219,7 @@ export function InstallGameDialog({
         type="button"
         className="modal__close"
         onClick={close}
-        aria-label="Cerrar instalación"
+        aria-label={t('Cerrar instalación')}
         disabled={busy}
       >
         <X size={18} />
@@ -232,10 +234,12 @@ export function InstallGameDialog({
           )}
         </div>
         <div>
-          <p className="install-modal__eyebrow">Instalación</p>
+          <p className="install-modal__eyebrow">{t('Instalación')}</p>
           <h2 id="install-title">{game.title}</h2>
           <p className="install-modal__subtitle">
-            Elige el disco y la carpeta donde quieres preparar la instalación.
+            {t(
+              'Elige el disco y la carpeta donde quieres preparar la instalación.'
+            )}
           </p>
         </div>
       </div>
@@ -243,14 +247,14 @@ export function InstallGameDialog({
       {loading ? (
         <div className="install-modal__loading">
           <span className="spinner spinner--small" aria-hidden="true" />
-          Leyendo discos y espacio disponible…
+          {t('Leyendo discos y espacio disponible…')}
         </div>
       ) : (
         <fieldset className="install-form" disabled={busy}>
           <label className="install-field" htmlFor="install-volume">
             <span className="install-field__label">
               <HardDrive size={15} aria-hidden="true" />
-              Disco de instalación
+              {t('Disco de instalación')}
             </span>
             <select
               id="install-volume"
@@ -258,7 +262,7 @@ export function InstallGameDialog({
               onChange={(event) => selectVolume(event.target.value)}
             >
               {volumes.length === 0 ? (
-                <option value="">No hay discos disponibles</option>
+                <option value="">{t('No hay discos disponibles')}</option>
               ) : null}
               {volumes.map((volume) => (
                 <option
@@ -266,9 +270,16 @@ export function InstallGameDialog({
                   value={volume.id}
                   disabled={!volume.writable}
                 >
-                  {volume.label} — {volume.mountPoint} ·{' '}
-                  {formatBytes(volume.freeBytes)} libres
-                  {volume.writable ? '' : ' (solo lectura)'}
+                  {volume.label.startsWith('Disco ')
+                    ? t('Disco {id}', {
+                        id: volume.label.slice('Disco '.length)
+                      })
+                    : t(volume.label)}{' '}
+                  — {volume.mountPoint} ·{' '}
+                  {t('{size} libres', {
+                    size: formatBytes(volume.freeBytes, language)
+                  })}
+                  {volume.writable ? '' : ` ${t('(solo lectura)')}`}
                 </option>
               ))}
             </select>
@@ -276,18 +287,18 @@ export function InstallGameDialog({
 
           <div className="install-space">
             <span>
-              Descarga estimada
+              {t('Descarga estimada')}
               <strong>
                 {game.sizeBytes
-                  ? formatBytes(game.sizeBytes)
-                  : 'Pendiente'}
+                  ? formatBytes(game.sizeBytes, language)
+                  : t('Pendiente')}
               </strong>
             </span>
             <span>
-              Espacio libre
+              {t('Espacio libre')}
               <strong>
                 {selectedVolume
-                  ? formatBytes(selectedVolume.freeBytes)
+                  ? formatBytes(selectedVolume.freeBytes, language)
                   : '—'}
               </strong>
             </span>
@@ -296,7 +307,7 @@ export function InstallGameDialog({
           <label className="install-field" htmlFor="install-path">
             <span className="install-field__label">
               <FolderOpen size={15} aria-hidden="true" />
-              Carpeta de instalación
+              {t('Carpeta de instalación')}
             </span>
             <div className="install-path">
               <input
@@ -315,37 +326,48 @@ export function InstallGameDialog({
                 onClick={() => void chooseFolder()}
               >
                 <FolderOpen size={14} />
-                Seleccionar carpeta…
+                {t('Seleccionar carpeta…')}
               </button>
             </div>
           </label>
 
           <p className="install-form__hint">
-            Se creará la carpeta si no existe. El juego se guardará exactamente
-            en la ruta indicada.
+            {t(
+              'Se creará la carpeta si no existe. El juego se guardará exactamente en la ruta indicada.'
+            )}
           </p>
 
           {notWritable ? (
             <div className="inline-alert" role="alert">
-              Ese disco es de solo lectura. Elige otro disco o una carpeta con
-              permisos de escritura.
+              {t(
+                'Ese disco es de solo lectura. Elige otro disco o una carpeta con permisos de escritura.'
+              )}
             </div>
           ) : null}
           {insufficient && selectedVolume && game.sizeBytes ? (
             <div className="inline-alert" role="alert">
               <AlertTriangle size={14} aria-hidden="true" />
-              No hay espacio suficiente: necesitas {formatBytes(game.sizeBytes)}{' '}
-              y quedan {formatBytes(selectedVolume.freeBytes)} libres.
+              {t(
+                'No hay espacio suficiente: necesitas {needed} y quedan {free} libres.',
+                {
+                  needed: formatBytes(game.sizeBytes, language),
+                  free: formatBytes(selectedVolume.freeBytes, language)
+                }
+              )}
             </div>
           ) : null}
           {!pathIsAbsolute && pathValue.trim() ? (
             <div className="inline-alert" role="alert">
-              Escribe una ruta absoluta que empiece por <code>/</code>.
+              {t('Escribe una ruta absoluta que empiece por {slash}.', {
+                slash: '/'
+              })}
             </div>
           ) : null}
           {outsideVolume ? (
             <div className="inline-alert" role="alert">
-              La carpeta debe estar dentro de un disco montado y disponible.
+              {t(
+                'La carpeta debe estar dentro de un disco montado y disponible.'
+              )}
             </div>
           ) : null}
           {error ? (
@@ -355,10 +377,9 @@ export function InstallGameDialog({
           ) : null}
 
           <p className="install-form__note">
-            Se descargará e instalará el paquete real de Microsoft Store. Ahora
-            mismo la licencia y la extracción MSIXVC usan el backend local de
-            Xodus como adaptador temporal; podrás seguir el progreso en
-            Descargas.
+            {t(
+              'Se descargará e instalará el paquete real de Microsoft Store. Ahora mismo la licencia y la extracción MSIXVC usan el backend local de Xodus como adaptador temporal; podrás seguir el progreso en Descargas.'
+            )}
           </p>
         </fieldset>
       )}
@@ -370,7 +391,7 @@ export function InstallGameDialog({
           onClick={close}
           disabled={busy}
         >
-          Cancelar
+          {t('Cancelar')}
         </button>
         <button
           type="button"
@@ -383,7 +404,7 @@ export function InstallGameDialog({
           ) : (
             <Download size={16} />
           )}
-          {installing ? 'Preparando…' : 'Instalar'}
+          {installing ? t('Preparando…') : t('Instalar')}
         </button>
       </div>
     </Modal>

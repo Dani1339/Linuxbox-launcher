@@ -24,13 +24,20 @@ import { StoreRecommendationsService } from './store-recommendations.js';
 import { readXodusLibraryProductIds } from './xodus-library.js';
 import { readJson, writeJsonAtomic } from './persistence.js';
 import { loadWindowState, trackWindowState } from './window-state.js';
+import { setMainLanguage, t } from './i18n.js';
+import {
+  DEFAULT_LANGUAGE,
+  normalizeLanguage,
+  type Language
+} from '../shared/i18n.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RENDERER_DEV_URL = 'http://127.0.0.1:5173';
 const IS_DEV = process.env.LINUXBOX_DEV === '1';
 
 const DEFAULT_SETTINGS: Settings = {
-  reduceMotion: false
+  reduceMotion: false,
+  language: DEFAULT_LANGUAGE
 };
 
 let mainWindow: BrowserWindow | null = null;
@@ -124,13 +131,26 @@ async function openExternalSafe(raw: string): Promise<boolean> {
   }
 }
 
+function storeLocaleFor(language: Language): string {
+  const appLocale = app.getLocale();
+  const system = /[-_]/.test(appLocale)
+    ? appLocale
+    : Intl.DateTimeFormat().resolvedOptions().locale || appLocale;
+  const parts = system.split(/[-_]/);
+  const region = parts.length > 1 ? parts[parts.length - 1] : '';
+  return /^[a-z]{2}$/i.test(region)
+    ? `${language}-${region.toUpperCase()}`
+    : `${language}-US`;
+}
+
 async function loadSettings(): Promise<Settings> {
   const saved = await readJson<Partial<Settings>>(settingsFile());
   return {
     reduceMotion:
       typeof saved?.reduceMotion === 'boolean'
         ? saved.reduceMotion
-        : DEFAULT_SETTINGS.reduceMotion
+        : DEFAULT_SETTINGS.reduceMotion,
+    language: normalizeLanguage(saved?.language) ?? DEFAULT_SETTINGS.language
   };
 }
 
@@ -171,6 +191,11 @@ function registerIpc(): void {
 
   ipcMain.handle('library:get', () => libraryService!.current);
   ipcMain.handle('library:refresh', () => libraryService!.refresh());
+  ipcMain.handle('library:add-manual', (_event, productId: unknown) =>
+    libraryService!.addManualGame(
+      typeof productId === 'string' ? productId : ''
+    )
+  );
   ipcMain.handle('store:recommendations', () =>
     storeRecommendationsService!.get()
   );
@@ -187,7 +212,7 @@ function registerIpc(): void {
   );
   ipcMain.handle('install:start', (_event, request: unknown) => {
     if (!request || typeof request !== 'object') {
-      throw new Error('La solicitud de instalación no es válida.');
+      throw new Error(t('La solicitud de instalación no es válida.'));
     }
     const candidate = request as { productId?: unknown; targetPath?: unknown };
     return installService!.start({
@@ -223,7 +248,7 @@ function registerIpc(): void {
         (running) => running.productId === runningProductId
       )
     ) {
-      throw new Error('Detén el juego antes de desinstalarlo.');
+      throw new Error(t('Detén el juego antes de desinstalarlo.'));
     }
     const jobs = await installService!.uninstall(id);
     if (job) {
@@ -242,13 +267,13 @@ function registerIpc(): void {
     'game:set-proton',
     async (_event, productId: unknown, protonPath: unknown) => {
       if (typeof productId !== 'string') {
-        throw new Error('El juego no es válido.');
+        throw new Error(t('El juego no es válido.'));
       }
       if (protonPath === null || protonPath === '') {
         return gameConfigService!.setProton(productId, null);
       }
       if (typeof protonPath !== 'string') {
-        throw new Error('La versión de Proton no es válida.');
+        throw new Error(t('La versión de Proton no es válida.'));
       }
       const proton = protonService!.find(protonPath);
       if (!proton) {
@@ -263,10 +288,10 @@ function registerIpc(): void {
     'game:set-cloud-save-sync',
     async (_event, productId: unknown, enabled: unknown) => {
       if (typeof productId !== 'string') {
-        throw new Error('El juego no es válido.');
+        throw new Error(t('El juego no es válido.'));
       }
       if (typeof enabled !== 'boolean') {
-        throw new Error('La preferencia de guardados no es válida.');
+        throw new Error(t('La preferencia de guardados no es válida.'));
       }
       return gameConfigService!.setCloudSaveSync(productId, enabled);
     }
@@ -275,17 +300,17 @@ function registerIpc(): void {
     'game:set-launch-options',
     async (_event, productId: unknown, launchOptions: unknown) => {
       if (typeof productId !== 'string') {
-        throw new Error('El juego no es válido.');
+        throw new Error(t('El juego no es válido.'));
       }
       if (typeof launchOptions !== 'string') {
-        throw new Error('Las opciones de lanzamiento no son válidas.');
+        throw new Error(t('Las opciones de lanzamiento no son válidas.'));
       }
       return gameConfigService!.setLaunchOptions(productId, launchOptions);
     }
   );
   ipcMain.handle('game:compatibility', async (_event, productId: unknown) => {
     if (typeof productId !== 'string') {
-      throw new Error('El juego no es válido.');
+      throw new Error(t('El juego no es válido.'));
     }
     const install = installService!.current.find(
       (job) =>
@@ -294,7 +319,7 @@ function registerIpc(): void {
         job.status === 'installed'
     );
     if (!install) {
-      throw new Error('El juego no está instalado.');
+      throw new Error(t('El juego no está instalado.'));
     }
     return detectGameCompatibility(install.targetPath);
   });
@@ -302,7 +327,7 @@ function registerIpc(): void {
     'game:get-content',
     (_event, productId: unknown, refresh: unknown) => {
       if (typeof productId !== 'string') {
-        throw new Error('El juego no es válido.');
+        throw new Error(t('El juego no es válido.'));
       }
       return gameContentService!.getState(productId, refresh === true);
     }
@@ -314,14 +339,14 @@ function registerIpc(): void {
         typeof productId !== 'string' ||
         typeof addonProductId !== 'string'
       ) {
-        throw new Error('El complemento no es válido.');
+        throw new Error(t('El complemento no es válido.'));
       }
       return gameContentService!.install(productId, addonProductId);
     }
   );
   ipcMain.handle('game:launch', (_event, productId: unknown) => {
     if (typeof productId !== 'string') {
-      throw new Error('El juego no es válido.');
+      throw new Error(t('El juego no es válido.'));
     }
     return gameLaunchService!.launch(productId);
   });
@@ -342,8 +367,29 @@ function registerIpc(): void {
     async (_event, patch: unknown): Promise<AppSnapshot> => {
       if (patch && typeof patch === 'object') {
         const candidate = patch as Partial<Settings>;
-        if (typeof candidate.reduceMotion === 'boolean') {
-          settings = { ...settings, reduceMotion: candidate.reduceMotion };
+        const nextLanguage: Language | null = normalizeLanguage(
+          candidate.language
+        );
+        const previousLanguage = settings.language;
+        if (
+          typeof candidate.reduceMotion === 'boolean' ||
+          nextLanguage !== null
+        ) {
+          settings = {
+            ...settings,
+            ...(typeof candidate.reduceMotion === 'boolean'
+              ? { reduceMotion: candidate.reduceMotion }
+              : {}),
+            ...(nextLanguage ? { language: nextLanguage } : {})
+          };
+          setMainLanguage(settings.language);
+          if (nextLanguage && nextLanguage !== previousLanguage) {
+            storeRecommendationsService = new StoreRecommendationsService({
+              cacheFile: path.join(userDataDir, 'store-recommendations.json'),
+              locale: storeLocaleFor(nextLanguage)
+            });
+            await storeRecommendationsService.init();
+          }
           try {
             await saveSettings(settings);
           } catch {
@@ -494,10 +540,11 @@ async function bootstrap(): Promise<void> {
   session.defaultSession.on('will-download', (event) => event.preventDefault());
 
   settings = await loadSettings();
+  setMainLanguage(settings.language);
 
   storeRecommendationsService = new StoreRecommendationsService({
     cacheFile: path.join(userDataDir, 'store-recommendations.json'),
-    locale: app.getLocale()
+    locale: storeLocaleFor(settings.language)
   });
   await storeRecommendationsService.init();
 
@@ -512,6 +559,7 @@ async function bootstrap(): Promise<void> {
   libraryService = new LibraryService({
     auth: authManager,
     cacheFile: path.join(userDataDir, 'library.json'),
+    manualFile: path.join(userDataDir, 'manual-games.json'),
     onChange: broadcast,
     fallbackOwnedIds: readXodusLibraryProductIds
   });

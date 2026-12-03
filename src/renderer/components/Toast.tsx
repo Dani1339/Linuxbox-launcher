@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 
 export interface ToastMessage {
   id: number;
@@ -13,6 +14,7 @@ interface ToastProps {
 }
 
 export function Toast({ toast, onDismiss }: ToastProps) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!toast) {
       return;
@@ -46,7 +48,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
         type="button"
         className="toast__close"
         onClick={onDismiss}
-        aria-label="Cerrar aviso"
+        aria-label={t('Cerrar aviso')}
       >
         <X size={14} />
       </button>
