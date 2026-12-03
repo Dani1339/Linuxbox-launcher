@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Un mech colosal emerge del mar durante una tormenta">
+  <defs>
+    <linearGradient id="storm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b10"/>
+      <stop offset=".42" stop-color="#0a1a22"/>
+      <stop offset=".68" stop-color="#1d3942"/>
+      <stop offset=".8" stop-color="#6f7a6e"/>
+      <stop offset=".88" stop-color="#c09062"/>
+      <stop offset="1" stop-color="#1b2528"/>
+    </linearGradient>
+    <radialGradient id="break" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f2d3a2" stop-opacity=".8"/>
+      <stop offset=".5" stop-color="#c59a6a" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#a87d56" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mech" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22363a"/>
+      <stop offset=".45" stop-color="#14272c"/>
+      <stop offset=".75" stop-color="#0b171b"/>
+      <stop offset="1" stop-color="#1d2c2c"/>
+    </linearGradient>
+    <linearGradient id="mechLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d1774b" stop-opacity=".9"/>
+      <stop offset=".6" stop-color="#8e4d34" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#3e2a22" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#132b32"/>
+      <stop offset=".4" stop-color="#0c1d23"/>
+      <stop offset="1" stop-color="#040b0e"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75">
+      <stop offset=".42" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#000" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".86"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .7  0 0 0 0 .78  0 0 0 0 .8  0 0 0 .065 0"/>
+    </filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#storm)"/>
+  <circle cx="640" cy="650" r="340" fill="url(#break)"/>
+  <path d="M420 0 L560 0 L640 250 L510 360 L440 210 Z" fill="#dfe3cb" opacity=".06"/>
+
+  <!-- clouds -->
+  <g fill="#0a151a" opacity=".8">
+    <path d="M0 160 Q140 100 280 170 Q400 120 520 190 L520 240 L0 240 Z"/>
+    <path d="M520 90 Q660 40 780 110 Q900 70 1024 130 L1024 210 L520 210 Z"/>
+    <path d="M0 300 Q180 240 330 310 Q480 260 600 320 L600 360 L0 360 Z" opacity=".6"/>
+    <path d="M620 280 Q800 230 1024 300 L1024 380 L620 380 Z" opacity=".5"/>
+  </g>
+
+  <!-- rain -->
+  <g stroke="#9eb5b4" stroke-width="1.4" opacity=".25">
+    <path d="M80 60 L20 220"/>
+    <path d="M180 120 L120 280"/>
+    <path d="M280 40 L220 200"/>
+    <path d="M760 60 L700 220"/>
+    <path d="M880 140 L820 300"/>
+    <path d="M960 30 L900 190"/>
+    <path d="M380 200 L320 360"/>
+    <path d="M660 180 L600 340"/>
+    <path d="M40 300 L-20 460"/>
+    <path d="M1000 300 L940 460"/>
+  </g>
+
+  <!-- lightning -->
+  <path d="M170 20 L142 140 L188 132 L130 280 L206 162 L162 172 L210 20 Z" fill="#d9e4df" opacity=".2"/>
+
+  <!-- sea -->
+  <path d="M0 700 Q200 660 420 700 Q640 740 1024 690 L1024 1024 L0 1024 Z" fill="url(#sea)"/>
+  <g fill="#0e2228">
+    <path d="M0 760 Q180 710 360 760 Q520 800 700 760 Q860 720 1024 760 L1024 840 Q840 800 680 840 Q500 880 320 840 Q160 810 0 850 Z" opacity=".8"/>
+    <path d="M0 880 Q220 830 440 880 Q650 920 840 880 Q940 860 1024 880 L1024 960 Q840 920 660 960 Q440 1000 240 960 Q120 940 0 970 Z" opacity=".8"/>
+  </g>
+  <g stroke="#c6d5d2" stroke-width="2" fill="none" opacity=".25">
+    <path d="M40 820 Q160 790 260 820"/>
+    <path d="M420 850 Q560 820 680 850"/>
+    <path d="M760 800 Q880 780 980 800"/>
+    <path d="M180 920 Q360 890 520 920"/>
+    <path d="M620 940 Q760 910 900 940"/>
+  </g>
+
+  <!-- mech -->
+  <g>
+    <ellipse cx="560" cy="780" rx="300" ry="60" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <!-- shoulders -->
+    <path d="M300 700 L330 440 L470 390 L650 390 L790 450 L820 700 L700 750 L420 750 Z" fill="url(#mech)"/>
+    <path d="M300 700 L330 440 L430 470 L390 720 Z" fill="#0a1518" opacity=".7"/>
+    <path d="M790 460 L820 700 L720 745 L700 500 Z" fill="#0a1518" opacity=".8"/>
+    <!-- left shoulder pod -->
+    <path d="M286 470 L350 400 L430 430 L414 520 L330 536 Z" fill="#1a2d31" stroke="#34504f" stroke-width="3"/>
+    <path d="M286 470 L330 536 L300 570 L260 520 Z" fill="#0d1a1d"/>
+    <!-- right shoulder pod -->
+    <path d="M738 450 L808 520 L760 590 L686 534 L700 468 Z" fill="#23383b" stroke="#41605e" stroke-width="3"/>
+    <path d="M808 520 L760 590 L790 610 L838 552 Z" fill="#0c181b"/>
+    <!-- chest -->
+    <path d="M430 500 Q560 470 690 500 L714 690 Q560 738 406 690 Z" fill="#1b3034" stroke="#3b5b58" stroke-width="4"/>
+    <path d="M448 520 Q560 494 672 520" fill="none" stroke="#6d8b83" stroke-width="2" opacity=".5"/>
+    <path d="M470 560 L650 560 L638 610 L482 610 Z" fill="#0a171a" stroke="#365150" stroke-width="2"/>
+    <g fill="#d9794d" opacity=".9">
+      <rect x="504" y="572" width="36" height="8" rx="3"/>
+      <rect x="552" y="572" width="36" height="8" rx="3"/>
+      <rect x="600" y="572" width="22" height="8" rx="3" opacity=".5"/>
+    </g>
+    <path d="M460 640 L660 640 L650 676 L470 676 Z" fill="#0d1c1f"/>
+    <g fill="#8d4f35" opacity=".8">
+      <rect x="492" y="650" width="50" height="10"/>
+      <rect x="558" y="650" width="50" height="10"/>
+    </g>
+    <!-- head -->
+    <path d="M480 390 L512 340 L608 340 L640 390 L620 470 L500 470 Z" fill="#1c3336" stroke="#3b5c58" stroke-width="3"/>
+    <path d="M500 382 L520 352 L600 352 L618 382 Z" fill="#0a1619"/>
+    <rect x="508" y="398" width="104" height="30" rx="6" fill="#050d10" stroke="#35514f" stroke-width="2"/>
+    <g fill="#f2b060" filter="url(#glow)">
+      <rect x="522" y="408" width="30" height="8" rx="3"/>
+      <rect x="570" y="408" width="30" height="8" rx="3"/>
+    </g>
+    <g fill="#ffe0a8">
+      <rect x="522" y="409" width="30" height="5" rx="2"/>
+      <rect x="570" y="409" width="30" height="5" rx="2"/>
+    </g>
+    <!-- rust highlights -->
+    <path d="M414 520 L430 500 L438 690 L406 690 Z" fill="url(#mechLight)" opacity=".45"/>
+    <path d="M686 534 L700 500 L714 690 L690 700 Z" fill="url(#mechLight)" opacity=".55"/>
+    <!-- water pouring from shoulders -->
+    <g stroke="#c7d7d3" stroke-width="2" fill="none" opacity=".35">
+      <path d="M322 540 Q310 620 322 700"/>
+      <path d="M352 548 Q346 640 362 720"/>
+      <path d="M760 588 Q772 660 758 730"/>
+      <path d="M730 556 Q738 630 720 700"/>
+    </g>
+  </g>
+
+  <!-- pier and tiny humans -->
+  <g>
+    <path d="M0 790 L190 800 L190 820 L0 840 Z" fill="#050c0e"/>
+    <g stroke="#0a1518" stroke-width="6">
+      <path d="M40 820 L52 940"/>
+      <path d="M110 824 L118 946"/>
+      <path d="M174 826 L180 950"/>
+    </g>
+    <path d="M30 760 L40 808" stroke="#0d1a1d" stroke-width="4"/>
+    <circle cx="37" cy="752" r="5" fill="#0b171a"/>
+    <path d="M56 782 L57 806" stroke="#0d1a1d" stroke-width="3"/>
+    <circle cx="56" cy="777" r="3.5" fill="#0b171a"/>
+    <path d="M76 786 L76 806" stroke="#0d1a1d" stroke-width="3"/>
+    <circle cx="76" cy="781" r="3.2" fill="#0b171a"/>
+  </g>
+
+  <!-- spray -->
+  <g fill="#d1ded9" opacity=".35">
+    <circle cx="380" cy="760" r="3"/>
+    <circle cx="440" cy="740" r="2"/>
+    <circle cx="700" cy="760" r="2.6"/>
+    <circle cx="760" cy="745" r="1.8"/>
+    <circle cx="330" cy="780" r="1.5"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".85"/>
+</svg>

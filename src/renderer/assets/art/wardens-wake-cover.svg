@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Una marshal solitaria en un desierto rojo bajo un planeta con anillos">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#100d1a"/>
+      <stop offset=".34" stop-color="#2a1a26"/>
+      <stop offset=".56" stop-color="#5a2a29"/>
+      <stop offset=".74" stop-color="#a94f37"/>
+      <stop offset=".86" stop-color="#d38a5a"/>
+      <stop offset="1" stop-color="#2a1a18"/>
+    </linearGradient>
+    <radialGradient id="planet" cx=".38" cy=".34" r=".7">
+      <stop offset="0" stop-color="#d7b48b"/>
+      <stop offset=".55" stop-color="#9c6f58"/>
+      <stop offset="1" stop-color="#4d3031"/>
+    </radialGradient>
+    <radialGradient id="atmo" cx=".5" cy=".5" r=".5">
+      <stop offset=".7" stop-color="#f0b788" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#e2a276" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#e2a276" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9ad86" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#e2bb95" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#f3d5ae" stop-opacity=".25"/>
+      <stop offset=".8" stop-color="#d9ad86" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#d9ad86" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="desert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d3028"/>
+      <stop offset=".45" stop-color="#3e1e1d"/>
+      <stop offset="1" stop-color="#140c0d"/>
+    </linearGradient>
+    <linearGradient id="figure" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#120d0e"/>
+      <stop offset="1" stop-color="#1f1210"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".46" r=".76">
+      <stop offset=".42" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#000" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".82"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .8  0 0 0 0 .6  0 0 0 0 .45  0 0 0 .07 0"/>
+    </filter>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#f0dcc2" opacity=".75">
+    <circle cx="120" cy="90" r="1.4"/>
+    <circle cx="220" cy="160" r="1"/>
+    <circle cx="340" cy="70" r="1.7"/>
+    <circle cx="470" cy="140" r="1"/>
+    <circle cx="560" cy="60" r="1.3"/>
+    <circle cx="880" cy="100" r="1.5"/>
+    <circle cx="930" cy="200" r="1"/>
+    <circle cx="780" cy="150" r="1.1"/>
+    <circle cx="70" cy="240" r="1.2"/>
+    <circle cx="660" cy="220" r=".9"/>
+  </g>
+
+  <!-- planet with rings -->
+  <circle cx="700" cy="280" r="220" fill="url(#atmo)" opacity=".9"/>
+  <circle cx="700" cy="280" r="160" fill="url(#planet)"/>
+  <g fill="#6b443c" opacity=".35">
+    <path d="M560 240 Q700 210 840 250 L840 270 Q700 232 560 262 Z"/>
+    <path d="M548 320 Q700 292 852 326 L852 340 Q700 310 548 336 Z"/>
+    <path d="M570 382 Q700 360 830 386 L828 400 Q700 376 572 396 Z"/>
+  </g>
+  <ellipse cx="700" cy="290" rx="300" ry="54" fill="none" stroke="url(#ring)" stroke-width="20" transform="rotate(-14 700 290)"/>
+  <ellipse cx="700" cy="290" rx="260" ry="42" fill="none" stroke="#e9c29c" stroke-width="1.5" opacity=".35" transform="rotate(-14 700 290)"/>
+  <path d="M700 120 Q860 200 860 280" fill="none" stroke="#e9c29c" stroke-width="2" opacity=".25"/>
+
+  <!-- orbital debris -->
+  <g fill="none" stroke="#d8ae86" opacity=".4">
+    <path d="M60 380 Q180 340 300 400" stroke-width="1.5"/>
+    <path d="M80 392 Q200 352 310 410" stroke-width="1" opacity=".6"/>
+    <circle cx="320" cy="406" r="3" fill="#d8ae86"/>
+  </g>
+
+  <!-- distant buttes -->
+  <g fill="#2d1919" opacity=".9">
+    <path d="M0 700 L60 620 L140 640 L190 600 L270 640 L330 690 L390 710 L0 760 Z"/>
+    <path d="M640 700 L700 630 L760 650 L820 610 L900 660 L960 700 L1024 690 L1024 760 L640 760 Z"/>
+  </g>
+  <g fill="#48221f" opacity=".7">
+    <path d="M100 700 L170 650 L240 676 L300 640 L360 700 Z"/>
+    <path d="M760 690 L820 650 L880 672 L930 640 L990 690 Z"/>
+  </g>
+
+  <!-- dust haze -->
+  <ellipse cx="520" cy="740" rx="620" ry="80" fill="#d28a5c" opacity=".16" filter="url(#blur)"/>
+
+  <!-- settlement -->
+  <g>
+    <path d="M0 800 Q180 760 340 790 Q450 810 560 790 L560 820 L0 830 Z" fill="#1b1011"/>
+    <g fill="#201313">
+      <rect x="120" y="748" width="70" height="54"/>
+      <path d="M112 748 L155 714 L198 748 Z"/>
+      <rect x="214" y="762" width="52" height="42"/>
+      <path d="M208 762 L240 736 L272 762 Z"/>
+      <rect x="282" y="754" width="38" height="50"/>
+    </g>
+    <g fill="#f0b46f">
+      <rect x="140" y="766" width="8" height="7"/>
+      <rect x="162" y="766" width="8" height="7"/>
+      <rect x="230" y="776" width="6" height="6"/>
+      <rect x="294" y="772" width="6" height="6"/>
+    </g>
+    <path d="M40 790 L40 700" stroke="#201313" stroke-width="4"/>
+    <circle cx="40" cy="696" r="4" fill="#f2b46e" opacity=".7"/>
+  </g>
+
+  <!-- desert floor -->
+  <path d="M0 810 Q280 770 560 810 Q780 840 1024 800 L1024 1024 L0 1024 Z" fill="url(#desert)"/>
+  <g fill="none" stroke="#a55a3d" stroke-width="1.5" opacity=".25">
+    <path d="M0 870 Q220 840 440 870"/>
+    <path d="M300 930 Q560 900 820 930"/>
+    <path d="M100 980 Q360 950 620 980"/>
+  </g>
+
+  <!-- marshal figure -->
+  <g transform="translate(720 720)" fill="url(#figure)">
+    <ellipse cx="0" cy="290" rx="150" ry="20" fill="#000" opacity=".5" filter="url(#blur)"/>
+    <!-- long shadow to the left -->
+    <path d="M-10 284 L-360 320 L-330 332 L-10 300 Z" fill="#0d0809" opacity=".55"/>
+    <!-- legs -->
+    <path d="M-26 210 L-34 282 L-8 282 L-6 212 Z"/>
+    <path d="M28 210 L38 282 L62 282 L48 208 Z"/>
+    <path d="M-42 282 L-4 282 L-2 292 L-50 292 Z" fill="#0b0809"/>
+    <path d="M28 282 L68 282 L72 292 L24 292 Z" fill="#0b0809"/>
+    <!-- poncho -->
+    <path d="M-54 80 L54 80 L100 230 L-96 230 Z" fill="#1e1411"/>
+    <path d="M-54 80 Q0 56 54 80 L60 120 Q0 96 -60 120 Z" fill="#2b1a15"/>
+    <path d="M-10 120 L0 230" stroke="#4a2d23" stroke-width="2" opacity=".6"/>
+    <path d="M-74 170 Q0 190 78 168" fill="none" stroke="#5b3a2a" stroke-width="4" opacity=".5"/>
+    <!-- arms -->
+    <path d="M-54 100 L-96 190 L-110 186 L-72 94 Z" fill="#1a110f"/>
+    <path d="M54 100 L104 176 L118 168 L68 92 Z" fill="#1a110f"/>
+    <!-- holster -->
+    <rect x="64" y="190" width="20" height="44" rx="4" fill="#0d0909" stroke="#5a3a2a" stroke-width="2"/>
+    <!-- head and hat -->
+    <path d="M-20 56 L20 56 L20 84 L-20 84 Z" fill="#17100e"/>
+    <ellipse cx="0" cy="36" rx="78" ry="16" fill="#0d0909"/>
+    <path d="M-40 36 Q-36 -4 0 -10 Q36 -4 40 36 Z" fill="#1c1310"/>
+    <path d="M-36 30 Q0 18 36 30" fill="none" stroke="#4b2e23" stroke-width="4" opacity=".65"/>
+    <!-- rim light -->
+    <path d="M40 36 Q44 10 20 -8" fill="none" stroke="#e6a06c" stroke-width="3" opacity=".55"/>
+    <path d="M54 80 L100 230" stroke="#d88b5d" stroke-width="2" opacity=".35"/>
+  </g>
+
+  <!-- dust particles -->
+  <g fill="#e5ad7f">
+    <circle cx="300" cy="860" r="2" opacity=".5"/>
+    <circle cx="420" cy="820" r="1.2" opacity=".4"/>
+    <circle cx="880" cy="850" r="1.6" opacity=".4"/>
+    <circle cx="600" cy="940" r="1.4" opacity=".35"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".85"/>
+</svg>

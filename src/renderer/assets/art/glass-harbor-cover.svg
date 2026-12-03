@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Una ciudad portuaria flotante de cristal al amanecer">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a2024"/>
+      <stop offset=".32" stop-color="#22565a"/>
+      <stop offset=".58" stop-color="#8aa9a0"/>
+      <stop offset=".72" stop-color="#f0b98d"/>
+      <stop offset=".84" stop-color="#f6d3b1"/>
+      <stop offset="1" stop-color="#6f7f78"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff1ce" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#f6c69a" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#eda878" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa6a0"/>
+      <stop offset=".25" stop-color="#375f60"/>
+      <stop offset=".7" stop-color="#132f33"/>
+      <stop offset="1" stop-color="#071417"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9eee6" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#7fb9b6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#23555a" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="glass2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a9d3cb" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#2c6267" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2c69a"/>
+      <stop offset="1" stop-color="#c9815c"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".44" r=".76">
+      <stop offset=".44" stop-color="#001012" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#001012" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#001012" stop-opacity=".8"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .7  0 0 0 0 .8  0 0 0 0 .78  0 0 0 .06 0"/>
+    </filter>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="740" cy="560" r="330" fill="url(#sun)"/>
+  <circle cx="740" cy="560" r="92" fill="#fbe4bd" opacity=".9"/>
+
+  <!-- high clouds -->
+  <g fill="#f6d7b6" opacity=".35">
+    <path d="M0 420 Q150 400 280 418 Q390 402 500 420 L500 444 L0 444 Z"/>
+    <path d="M560 460 Q700 440 840 458 Q930 446 1024 460 L1024 484 L560 484 Z"/>
+  </g>
+
+  <!-- distant floating islands -->
+  <g fill="#2e5052" opacity=".65">
+    <path d="M80 660 L160 620 L240 646 L310 630 L360 664 L250 676 L120 676 Z"/>
+    <path d="M700 620 L780 594 L860 614 L930 600 L980 626 L860 640 L730 640 Z"/>
+    <g stroke="#365d5e" stroke-width="8">
+      <path d="M130 676 L120 740"/>
+      <path d="M230 678 L238 752"/>
+      <path d="M760 640 L754 700"/>
+      <path d="M890 638 L900 710"/>
+    </g>
+  </g>
+
+  <!-- harbor platform -->
+  <g>
+    <path d="M160 760 L860 760 L920 790 L800 812 L220 812 L100 790 Z" fill="#152f32"/>
+    <path d="M160 760 L860 760 L840 774 L180 774 Z" fill="#2a4d4e"/>
+    <path d="M220 812 L800 812 L780 836 L240 836 Z" fill="#0b1d20"/>
+    <g stroke="#0b1c1e" stroke-width="9" opacity=".8">
+      <path d="M260 812 L248 900"/>
+      <path d="M380 812 L374 916"/>
+      <path d="M640 812 L650 916"/>
+      <path d="M760 812 L772 900"/>
+    </g>
+  </g>
+
+  <!-- towers -->
+  <g>
+    <!-- left cluster -->
+    <path d="M232 760 L242 520 L300 480 L356 520 L366 760 Z" fill="url(#glass)" stroke="#8fc0ba" stroke-width="2" opacity=".9"/>
+    <path d="M242 520 L300 480 L300 760 L242 760 Z" fill="#9acbc4" opacity=".25"/>
+    <path d="M300 480 L356 520 L356 760 L300 760 Z" fill="#4f8d8e" opacity=".28"/>
+    <path d="M260 580 L288 580 L288 760 L260 760 Z" fill="#0f2a2d" opacity=".6"/>
+    <path d="M312 570 L342 570 L342 760 L312 760 Z" fill="#0f2a2d" opacity=".5"/>
+    <!-- right cluster -->
+    <path d="M650 760 L662 470 L722 420 L788 470 L800 760 Z" fill="url(#glass2)" stroke="#a3cec5" stroke-width="2" opacity=".92"/>
+    <path d="M662 470 L722 420 L722 760 L662 760 Z" fill="#bde0d5" opacity=".22"/>
+    <path d="M722 420 L788 470 L788 760 L722 760 Z" fill="#3b777b" opacity=".3"/>
+    <path d="M684 540 L716 540 L716 760 L684 760 Z" fill="#102c2f" opacity=".55"/>
+    <!-- central tall tower -->
+    <path d="M432 760 L444 360 L512 280 L580 360 L592 760 Z" fill="url(#glass)" stroke="#b5d8cf" stroke-width="2"/>
+    <path d="M444 360 L512 280 L512 760 L444 760 Z" fill="#d6eee4" opacity=".22"/>
+    <path d="M512 280 L580 360 L580 760 L512 760 Z" fill="#3c7a7e" opacity=".3"/>
+    <path d="M512 280 L580 360 L512 360 Z" fill="#eaf6ea" opacity=".4"/>
+    <path d="M470 470 L500 470 L500 760 L470 760 Z" fill="#0f2b2e" opacity=".62"/>
+    <path d="M528 450 L558 450 L558 760 L528 760 Z" fill="#0f2b2e" opacity=".5"/>
+    <path d="M512 280 L512 220" stroke="#cbe3d9" stroke-width="3" opacity=".7"/>
+    <circle cx="512" cy="218" r="6" fill="#f4cda0"/>
+    <!-- bridges -->
+    <path d="M366 640 Q400 620 432 640" fill="none" stroke="#8dbab1" stroke-width="3" opacity=".7"/>
+    <path d="M592 620 Q620 606 650 620" fill="none" stroke="#8dbab1" stroke-width="3" opacity=".7"/>
+    <!-- windows -->
+    <g fill="#f2c18e" opacity=".85">
+      <rect x="276" y="610" width="7" height="4"/>
+      <rect x="292" y="640" width="7" height="4"/>
+      <rect x="318" y="600" width="7" height="4"/>
+      <rect x="482" y="510" width="7" height="4"/>
+      <rect x="482" y="550" width="7" height="4"/>
+      <rect x="538" y="520" width="7" height="4"/>
+      <rect x="538" y="570" width="7" height="4"/>
+      <rect x="694" y="520" width="7" height="4"/>
+      <rect x="742" y="540" width="7" height="4"/>
+      <rect x="716" y="600" width="7" height="4"/>
+      <rect x="700" y="680" width="7" height="4"/>
+    </g>
+    <g fill="#f8e0b9" opacity=".55">
+      <rect x="330" y="680" width="5" height="3"/>
+      <rect x="498" y="650" width="5" height="3"/>
+      <rect x="548" y="690" width="5" height="3"/>
+      <rect x="756" y="680" width="5" height="3"/>
+    </g>
+    <!-- hanging gardens -->
+    <g fill="#4e7d5d" opacity=".85">
+      <path d="M240 690 Q260 680 280 690 Q266 704 240 700 Z"/>
+      <path d="M320 700 Q342 690 362 700 Q346 716 320 712 Z"/>
+      <path d="M650 688 Q672 676 696 688 Q678 706 650 700 Z"/>
+      <path d="M750 700 Q770 690 790 700 Q774 718 750 712 Z"/>
+    </g>
+  </g>
+
+  <!-- boats -->
+  <g fill="#0c2124">
+    <path d="M400 806 L470 806 L456 820 L410 820 Z"/>
+    <path d="M588 808 L646 808 L636 820 L596 820 Z"/>
+    <path d="M460 810 L462 792 L476 810 Z" fill="#e9b98a" opacity=".8"/>
+  </g>
+
+  <!-- water -->
+  <path d="M0 812 L1024 812 L1024 1024 L0 1024 Z" fill="url(#sea)"/>
+  <g opacity=".28" filter="url(#blur)">
+    <path d="M232 812 L242 900 L300 940 L366 812 Z" fill="#9acbc4"/>
+    <path d="M432 812 L444 920 L512 980 L592 812 Z" fill="#b5d8cf"/>
+    <path d="M650 812 L662 900 L722 940 L800 812 Z" fill="#9acbc4"/>
+    <circle cx="740" cy="880" r="70" fill="#fbe4bd"/>
+  </g>
+  <g stroke="#b7d4cc" stroke-width="1.6" opacity=".3" fill="none">
+    <path d="M60 860 Q220 850 360 860"/>
+    <path d="M420 886 Q580 876 720 886"/>
+    <path d="M180 930 Q360 918 520 930"/>
+    <path d="M600 960 Q760 948 920 960"/>
+    <path d="M80 990 Q240 980 400 990"/>
+  </g>
+  <ellipse cx="512" cy="812" rx="520" ry="16" fill="#e8c7a2" opacity=".18" filter="url(#soft)"/>
+
+  <!-- birds -->
+  <g stroke="#223b3b" stroke-width="2.5" fill="none" opacity=".65">
+    <path d="M150 300 q12 -10 24 0 q12 -10 24 0"/>
+    <path d="M230 350 q9 -8 18 0 q9 -8 18 0"/>
+    <path d="M850 380 q10 -9 20 0 q10 -9 20 0"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".8"/>
+</svg>

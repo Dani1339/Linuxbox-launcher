@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Un zorro de origami observa un reino de montañas de papel">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8e8c9"/>
+      <stop offset=".55" stop-color="#f1cfa6"/>
+      <stop offset="1" stop-color="#e7ad86"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f9e7b9"/>
+      <stop offset=".7" stop-color="#eeae7b" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#e28f67" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e89a79"/>
+      <stop offset="1" stop-color="#d97763"/>
+    </linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d17b67"/>
+      <stop offset="1" stop-color="#b95f54"/>
+    </linearGradient>
+    <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa389"/>
+      <stop offset="1" stop-color="#5c7f6c"/>
+    </linearGradient>
+    <linearGradient id="m4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f6f62"/>
+      <stop offset="1" stop-color="#3a554b"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3530"/>
+      <stop offset="1" stop-color="#252321"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75">
+      <stop offset=".45" stop-color="#3a241c" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#3a241c" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#2b1b16" stop-opacity=".5"/>
+    </radialGradient>
+    <filter id="paperShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#5a3428" flood-opacity=".28"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .8  0 0 0 0 .65  0 0 0 0 .45  0 0 0 .05 0"/>
+    </filter>
+    <pattern id="fibers" width="180" height="180" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <path d="M0 30 L180 30" stroke="#fff6df" stroke-width="1" opacity=".16"/>
+      <path d="M0 110 L180 110" stroke="#c89b75" stroke-width=".8" opacity=".12"/>
+    </pattern>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="700" cy="300" r="230" fill="url(#sun)"/>
+  <circle cx="700" cy="300" r="106" fill="#f7dfae" opacity=".8"/>
+  <rect width="1024" height="1024" fill="url(#fibers)"/>
+
+  <!-- paper clouds -->
+  <g fill="#fbefd7" filter="url(#paperShadow)">
+    <path d="M80 220 L180 180 L280 220 L330 196 L410 230 L410 260 L80 260 Z" opacity=".9"/>
+    <path d="M620 160 L690 130 L760 160 L810 140 L870 166 L870 190 L620 190 Z" opacity=".7"/>
+  </g>
+
+  <!-- layered mountains -->
+  <g filter="url(#paperShadow)">
+    <path d="M0 660 L160 420 L260 560 L360 380 L500 620 L620 450 L740 640 L860 470 L1024 660 L1024 760 L0 760 Z" fill="url(#m1)"/>
+    <path d="M160 420 L260 560 L360 380 L300 560 L250 620 Z" fill="#f1b392" opacity=".55"/>
+    <path d="M620 450 L740 640 L860 470 L790 640 Z" fill="#c5675b" opacity=".35"/>
+  </g>
+  <g filter="url(#paperShadow)">
+    <path d="M0 770 L180 590 L320 700 L470 540 L620 710 L780 560 L920 720 L1024 640 L1024 830 L0 830 Z" fill="url(#m2)"/>
+    <path d="M180 590 L320 700 L470 540 L380 720 Z" fill="#eaa088" opacity=".35"/>
+    <path d="M780 560 L920 720 L1024 640 L960 800 Z" fill="#a5544c" opacity=".3"/>
+  </g>
+  <g filter="url(#paperShadow)">
+    <path d="M0 880 L140 740 L300 830 L460 690 L620 840 L790 700 L940 820 L1024 760 L1024 930 L0 930 Z" fill="url(#m3)"/>
+    <path d="M140 740 L300 830 L460 690 L360 850 Z" fill="#a9c2a6" opacity=".4"/>
+    <path d="M620 840 L790 700 L940 820 L820 900 Z" fill="#4d6b5c" opacity=".45"/>
+  </g>
+  <g filter="url(#paperShadow)">
+    <path d="M0 950 L200 850 L380 920 L560 840 L760 930 L930 860 L1024 900 L1024 1024 L0 1024 Z" fill="url(#m4)"/>
+  </g>
+
+  <!-- folded crease lines -->
+  <g stroke="#f8e1c2" stroke-width="2" opacity=".3" fill="none">
+    <path d="M160 420 L250 620"/>
+    <path d="M360 380 L300 560"/>
+    <path d="M470 540 L380 720"/>
+    <path d="M460 690 L360 850"/>
+    <path d="M790 700 L820 900"/>
+    <path d="M200 850 L340 1000"/>
+    <path d="M760 930 L820 1024"/>
+  </g>
+
+  <!-- foreground ridge -->
+  <path d="M0 1024 L0 940 Q240 890 480 950 Q740 900 1024 960 L1024 1024 Z" fill="url(#ridge)"/>
+  <path d="M0 960 Q240 910 480 970 Q740 920 1024 980 L1024 1024 L0 1024 Z" fill="#1b1a18"/>
+
+  <!-- origami fox -->
+  <g transform="translate(560 860)" filter="url(#paperShadow)">
+    <!-- tail -->
+    <path d="M100 20 L210 -18 L250 42 L178 60 Z" fill="#e9d2ad"/>
+    <path d="M210 -18 L250 42 L288 18 L240 -4 Z" fill="#d97763"/>
+    <!-- body -->
+    <path d="M-40 120 L20 -18 L154 10 L112 112 Z" fill="#f2e6cc"/>
+    <path d="M20 -18 L154 10 L112 112 L60 40 Z" fill="#e6d3b2"/>
+    <!-- chest -->
+    <path d="M-42 120 L60 40 L112 112 L10 142 Z" fill="#fbf2de"/>
+    <!-- head -->
+    <path d="M-96 34 L-44 -56 L12 10 L-42 58 Z" fill="#f6ead0"/>
+    <path d="M-44 -56 L-20 -110 L6 -42 Z" fill="#e8a07a"/>
+    <path d="M-44 -56 L-20 -110 L-12 -44 Z" fill="#f5ddba"/>
+    <path d="M-44 -56 L-94 -88 L-74 -28 Z" fill="#d97763"/>
+    <path d="M-44 -56 L-94 -88 L-84 -36 Z" fill="#efb18f"/>
+    <path d="M-96 34 L-44 -56 L-42 58 Z" fill="#f8edd6"/>
+    <path d="M-82 28 L-44 8 L-34 38 L-62 52 Z" fill="#3a3530" opacity=".8"/>
+    <circle cx="-48" cy="20" r="4" fill="#2b2723"/>
+    <!-- legs -->
+    <path d="M-26 122 L-34 164 L-8 164 L8 112 Z" fill="#d8c3a2"/>
+    <path d="M74 112 L68 160 L96 160 L108 104 Z" fill="#cdb894"/>
+    <!-- front paw raised -->
+    <path d="M-40 74 L-72 112 L-54 128 L-18 98 Z" fill="#f0ddc0"/>
+  </g>
+
+  <!-- small paper birds -->
+  <g fill="#5c4a3d" opacity=".55">
+    <path d="M240 250 l14 -8 l14 8 l-14 -3 Z"/>
+    <path d="M300 210 l10 -6 l10 6 l-10 -2 Z"/>
+    <path d="M840 230 l12 -7 l12 7 l-12 -2 Z"/>
+  </g>
+
+  <!-- paper dust / confetti -->
+  <g opacity=".55">
+    <path d="M120 700 l10 4 l-4 9 Z" fill="#f8e1c2"/>
+    <path d="M880 740 l8 5 l-6 8 Z" fill="#f4c8a0"/>
+    <path d="M760 980 l9 3 l-3 9 Z" fill="#e8a07a"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".7"/>
+</svg>

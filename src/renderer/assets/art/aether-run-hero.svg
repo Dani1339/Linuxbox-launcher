@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-label="Un velero solar cruza un cañón de cristal al atardecer">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071411"/>
+      <stop offset=".3" stop-color="#14342d"/>
+      <stop offset=".55" stop-color="#4d5c48"/>
+      <stop offset=".7" stop-color="#b98754"/>
+      <stop offset=".78" stop-color="#e8b273"/>
+      <stop offset=".86" stop-color="#6f4a35"/>
+      <stop offset="1" stop-color="#1a1512"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe8b4" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#f4bd7d" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e59b5a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf0d2" stop-opacity=".96"/>
+      <stop offset=".45" stop-color="#d9e4d5" stop-opacity=".78"/>
+      <stop offset=".75" stop-color="#86b6a8" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#2f5d58" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="sailAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe2b0" stop-opacity=".9"/>
+      <stop offset=".6" stop-color="#e8a76b" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#8c4f39" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6c98a" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#f6c98a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffe6b7" stop-opacity=".95"/>
+    </linearGradient>
+    <linearGradient id="leftWall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#050e0b"/>
+      <stop offset=".65" stop-color="#0b1f18"/>
+      <stop offset="1" stop-color="#183a2d"/>
+    </linearGradient>
+    <linearGradient id="rightWall" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#040c09"/>
+      <stop offset=".6" stop-color="#0a1c16"/>
+      <stop offset="1" stop-color="#1e3d30"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".48" cy=".44" r=".78">
+      <stop offset=".45" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#000" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".78"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .72  0 0 0 0 .8  0 0 0 0 .72  0 0 0 .055 0"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+
+  <circle cx="1430" cy="610" r="420" fill="url(#sunGlow)"/>
+  <circle cx="1430" cy="610" r="138" fill="#f9d9a2" opacity=".92"/>
+
+  <!-- distant arch -->
+  <path d="M1010 650 L1010 410 Q1110 330 1210 410 L1210 650 L1150 650 L1150 455 Q1110 410 1070 455 L1070 650 Z" fill="#4a4a36" opacity=".5"/>
+  <path d="M940 660 Q1120 600 1300 665 L1300 700 L940 700 Z" fill="#55503c" opacity=".35"/>
+
+  <!-- left canyon -->
+  <path d="M0 1080 L0 220 L150 300 L245 250 L340 360 L300 470 L430 540 L520 700 L610 780 L700 940 L720 1080 Z" fill="url(#leftWall)"/>
+  <path d="M0 1080 L0 430 L120 500 L215 450 L290 570 L245 660 L360 730 L430 850 L470 1080 Z" fill="#102a20"/>
+  <path d="M0 1080 L0 640 L105 700 L175 660 L245 760 L205 840 L300 930 L340 1080 Z" fill="#071711"/>
+  <path d="M120 500 L215 450 L290 570 L245 660 L360 730" fill="none" stroke="#3e5843" stroke-width="3" opacity=".55"/>
+
+  <!-- right canyon -->
+  <path d="M1920 1080 L1920 180 L1780 270 L1670 220 L1570 380 L1615 470 L1480 560 L1410 710 L1320 800 L1240 960 L1220 1080 Z" fill="url(#rightWall)"/>
+  <path d="M1920 1080 L1920 390 L1800 460 L1710 420 L1630 550 L1680 650 L1560 730 L1490 860 L1440 1080 Z" fill="#13291f"/>
+  <path d="M1920 1080 L1920 610 L1820 670 L1745 630 L1690 740 L1730 820 L1640 920 L1600 1080 Z" fill="#08150f"/>
+  <path d="M1800 460 L1710 420 L1630 550 L1680 650 L1560 730" fill="none" stroke="#3d5742" stroke-width="3" opacity=".5"/>
+
+  <!-- basin floor -->
+  <path d="M0 875 Q960 790 1920 890 L1920 1080 L0 1080 Z" fill="#12100d"/>
+  <path d="M0 1000 C520 920 1180 960 1920 900 L1920 1080 L0 1080 Z" fill="#0b0b09"/>
+
+  <!-- track -->
+  <path d="M-40 1010 C480 930 1130 965 1960 885" fill="none" stroke="#26231b" stroke-width="86"/>
+  <path d="M-40 1008 C480 928 1130 963 1960 883" fill="none" stroke="#5b4a32" stroke-width="2" opacity=".8"/>
+  <path d="M-40 1042 C500 970 1160 1005 1960 925" fill="none" stroke="#3a3225" stroke-width="2" opacity=".55"/>
+
+  <!-- speed trails -->
+  <g opacity=".7">
+    <path d="M470 905 C760 875 1000 870 1210 860" stroke="url(#trail)" stroke-width="3" fill="none"/>
+    <path d="M540 930 C820 905 1050 900 1230 895" stroke="url(#trail)" stroke-width="2" fill="none" opacity=".7"/>
+    <path d="M610 955 C850 935 1060 930 1240 928" stroke="url(#trail)" stroke-width="1.5" fill="none" opacity=".5"/>
+  </g>
+
+  <!-- solar racer -->
+  <g transform="translate(1240 932) rotate(-2)">
+    <ellipse cx="0" cy="46" rx="240" ry="26" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <!-- outriggers -->
+    <path d="M-205 38 L-90 20 L-96 54 L-196 62 Z" fill="#1a2420"/>
+    <path d="M200 26 L90 16 L100 50 L208 52 Z" fill="#1a2420"/>
+    <!-- hull -->
+    <path d="M-270 24 L-200 -6 L70 -22 L250 6 L300 30 L250 54 L-200 62 L-250 50 Z" fill="#0d1513"/>
+    <path d="M-250 30 L-180 6 L90 -8 L230 16 L270 30 L220 44 L-180 48 Z" fill="#243b34"/>
+    <path d="M-160 28 L-90 14 L80 8 L190 22" fill="none" stroke="#7ea38d" stroke-width="2" opacity=".55"/>
+    <!-- cockpit -->
+    <path d="M60 -12 Q120 -54 186 -16 L196 2 L70 6 Z" fill="#0a1211"/>
+    <path d="M78 -10 Q120 -40 168 -14 L174 -2 L86 -1 Z" fill="#7fb7b1" opacity=".75"/>
+    <path d="M84 -8 Q118 -30 148 -13" fill="none" stroke="#e8f0df" stroke-width="2" opacity=".7"/>
+    <!-- struts -->
+    <path d="M-30 4 L-18 -190" stroke="#5b6b5b" stroke-width="3"/>
+    <path d="M-24 -186 L150 0" stroke="#5b6b5b" stroke-width="2" opacity=".8"/>
+    <path d="M-24 -186 L-140 -10" stroke="#5b6b5b" stroke-width="2" opacity=".65"/>
+    <!-- main sail -->
+    <path d="M-24 -186 L118 -34 L-2 -20 Z" fill="url(#sail)"/>
+    <path d="M-24 -186 L-142 -18 L-32 -26 Z" fill="url(#sailAmber)"/>
+    <path d="M-24 -186 L118 -34 L-2 -20 Z" fill="none" stroke="#f4ead1" stroke-width="1.5" opacity=".5"/>
+    <path d="M0 -152 L44 -74" stroke="#edf3df" stroke-width="1" opacity=".45"/>
+    <path d="M-26 -150 L-68 -66" stroke="#ffdcaf" stroke-width="1" opacity=".4"/>
+    <path d="M-30 4 L-18 -190" stroke="#c9d5bd" stroke-width="1.5" opacity=".7"/>
+    <!-- engine glow -->
+    <ellipse cx="-262" cy="38" rx="22" ry="10" fill="#f5c98d" opacity=".9"/>
+    <ellipse cx="-280" cy="38" rx="34" ry="14" fill="#e8a76b" opacity=".25"/>
+  </g>
+
+  <!-- dust -->
+  <g fill="#f0c78e">
+    <circle cx="880" cy="840" r="2" opacity=".8"/>
+    <circle cx="960" cy="798" r="1.4" opacity=".6"/>
+    <circle cx="1010" cy="875" r="2.4" opacity=".7"/>
+    <circle cx="1100" cy="820" r="1.2" opacity=".5"/>
+    <circle cx="780" cy="900" r="1.8" opacity=".55"/>
+    <circle cx="700" cy="850" r="1.1" opacity=".5"/>
+    <circle cx="1330" cy="800" r="1.6" opacity=".45"/>
+  </g>
+
+  <!-- foreground ridge -->
+  <path d="M0 1080 L0 1040 L240 1010 L520 1045 L820 1024 L1120 1058 L1450 1034 L1920 1068 L1920 1080 Z" fill="#050806"/>
+
+  <rect width="1920" height="1080" fill="url(#vignette)"/>
+  <rect width="1920" height="1080" filter="url(#noise)" opacity=".8"/>
+</svg>

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Un velero solar con velas translúcidas en un cañón de cristal">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071713"/>
+      <stop offset=".34" stop-color="#12352d"/>
+      <stop offset=".58" stop-color="#54614a"/>
+      <stop offset=".7" stop-color="#c1915b"/>
+      <stop offset=".79" stop-color="#f0c184"/>
+      <stop offset="1" stop-color="#3a2a21"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe8b4" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="#f3b978" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#e59b5a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf5dc" stop-opacity=".97"/>
+      <stop offset=".4" stop-color="#d5e4d7" stop-opacity=".82"/>
+      <stop offset=".72" stop-color="#7fb3a7" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#27524e" stop-opacity=".38"/>
+    </linearGradient>
+    <linearGradient id="sailAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe6bb" stop-opacity=".92"/>
+      <stop offset=".55" stop-color="#e8a468" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#7c432f" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="leftWall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#040d0a"/>
+      <stop offset=".7" stop-color="#0c211a"/>
+      <stop offset="1" stop-color="#1d4032"/>
+    </linearGradient>
+    <linearGradient id="rightWall" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#030b08"/>
+      <stop offset=".7" stop-color="#0b1e17"/>
+      <stop offset="1" stop-color="#204233"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".44" r=".78">
+      <stop offset=".45" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#000" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".8"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .72  0 0 0 0 .8  0 0 0 0 .72  0 0 0 .06 0"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="690" cy="590" r="330" fill="url(#sunGlow)"/>
+  <circle cx="690" cy="590" r="104" fill="#f9daa6" opacity=".92"/>
+
+  <!-- distant arch -->
+  <path d="M420 640 L420 470 Q505 400 590 470 L590 640 L542 640 L542 500 Q505 462 468 500 L468 640 Z" fill="#59503a" opacity=".48"/>
+
+  <!-- canyon walls -->
+  <path d="M0 1024 L0 190 L110 260 L190 225 L275 330 L240 430 L340 510 L390 640 L460 730 L500 870 L520 1024 Z" fill="url(#leftWall)"/>
+  <path d="M0 1024 L0 420 L90 480 L165 440 L225 545 L185 630 L270 700 L315 820 L340 1024 Z" fill="#0f291f"/>
+  <path d="M0 1024 L0 640 L75 690 L135 660 L185 750 L155 820 L225 900 L250 1024 Z" fill="#06140e"/>
+  <path d="M1024 1024 L1024 170 L910 250 L830 210 L750 350 L790 450 L690 540 L640 680 L570 780 L540 920 L525 1024 Z" fill="url(#rightWall)"/>
+  <path d="M1024 1024 L1024 400 L935 465 L865 430 L800 550 L840 640 L750 725 L705 845 L675 1024 Z" fill="#112b20"/>
+  <path d="M1024 1024 L1024 630 L950 680 L895 650 L850 750 L880 820 L805 910 L780 1024 Z" fill="#07150f"/>
+
+  <!-- floor -->
+  <path d="M0 850 Q512 790 1024 860 L1024 1024 L0 1024 Z" fill="#12100c"/>
+  <path d="M0 960 C300 900 720 925 1024 895 L1024 1024 L0 1024 Z" fill="#090907"/>
+
+  <!-- track -->
+  <path d="M-30 980 C300 910 720 940 1060 900" fill="none" stroke="#2b261d" stroke-width="64"/>
+  <path d="M-30 978 C300 908 720 938 1060 898" fill="none" stroke="#6a5338" stroke-width="2" opacity=".7"/>
+
+  <!-- speed trails -->
+  <path d="M110 905 C330 878 500 870 610 862" stroke="#ffd9a0" stroke-width="3" fill="none" opacity=".55"/>
+  <path d="M160 930 C360 910 520 905 625 900" stroke="#ffd9a0" stroke-width="2" fill="none" opacity=".4"/>
+
+  <!-- racer -->
+  <g transform="translate(575 880) rotate(-3)">
+    <ellipse cx="0" cy="55" rx="250" ry="24" fill="#000" opacity=".55" filter="url(#soft)"/>
+    <path d="M-235 48 L-92 26 L-100 66 L-222 72 Z" fill="#19231f"/>
+    <path d="M228 34 L92 24 L104 62 L236 60 Z" fill="#19231f"/>
+    <path d="M-305 28 L-220 -14 L60 -32 L252 -2 L330 30 L268 62 L-218 74 L-282 58 Z" fill="#0c1412"/>
+    <path d="M-278 34 L-196 2 L84 -14 L242 16 L292 32 L230 48 L-198 56 Z" fill="#233b33"/>
+    <path d="M-176 32 L-80 12 L100 6 L208 24" fill="none" stroke="#86ab93" stroke-width="2" opacity=".5"/>
+    <path d="M64 -18 Q136 -70 214 -20 L226 4 L76 8 Z" fill="#081210"/>
+    <path d="M84 -16 Q136 -54 192 -18 L200 -2 L94 -2 Z" fill="#83bbb4" opacity=".8"/>
+    <path d="M92 -12 Q132 -38 166 -14" fill="none" stroke="#eff6e2" stroke-width="2" opacity=".7"/>
+    <path d="M-42 -2 L-28 -220" stroke="#5d6f5e" stroke-width="4"/>
+    <path d="M-32 -214 L176 -2" stroke="#5d6f5e" stroke-width="2" opacity=".8"/>
+    <path d="M-32 -214 L-168 -8" stroke="#5d6f5e" stroke-width="2" opacity=".65"/>
+    <path d="M-30 -216 L140 -38 L-4 -20 Z" fill="url(#sail)"/>
+    <path d="M-30 -216 L-174 -14 L-40 -28 Z" fill="url(#sailAmber)"/>
+    <path d="M-30 -216 L140 -38 L-4 -20 Z" fill="none" stroke="#f7efd9" stroke-width="2" opacity=".5"/>
+    <path d="M-2 -172 L54 -78" stroke="#eef4e1" stroke-width="1.2" opacity=".45"/>
+    <path d="M-36 -174 L-86 -72" stroke="#ffdcaf" stroke-width="1.2" opacity=".4"/>
+    <path d="M-42 -2 L-28 -220" stroke="#cdd9c1" stroke-width="2" opacity=".75"/>
+    <ellipse cx="-296" cy="46" rx="26" ry="12" fill="#f6cd94" opacity=".9"/>
+    <ellipse cx="-318" cy="46" rx="44" ry="18" fill="#e8a76b" opacity=".25"/>
+  </g>
+
+  <!-- dust -->
+  <g fill="#f1c994">
+    <circle cx="310" cy="860" r="2" opacity=".7"/>
+    <circle cx="400" cy="815" r="1.4" opacity=".55"/>
+    <circle cx="245" cy="925" r="2.2" opacity=".6"/>
+    <circle cx="830" cy="830" r="1.5" opacity=".5"/>
+    <circle cx="745" cy="780" r="1" opacity=".4"/>
+  </g>
+
+  <path d="M0 1024 L0 996 L180 976 L390 1000 L620 986 L840 1012 L1024 994 L1024 1024 Z" fill="#050806"/>
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".8"/>
+</svg>

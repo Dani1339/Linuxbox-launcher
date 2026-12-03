@@ -1,0 +1,428 @@
+@media (max-width: 1500px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (max-width: 1350px) {
+  :root {
+    --gutter: 28px;
+    --rail-width: 88px;
+  }
+
+  .rail__item {
+    width: 72px;
+  }
+
+  .rail__item[aria-current='page']::after {
+    right: -8px;
+  }
+
+  .rail__account {
+    width: 72px;
+  }
+
+  .game-grid--discover {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .game-grid--store {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --gutter: 24px;
+    --rail-width: 80px;
+  }
+
+  .rail__item {
+    width: 66px;
+    height: 58px;
+    gap: 4px;
+  }
+
+  .rail__item span {
+    font-size: 9.5px;
+  }
+
+  .rail__item[aria-current='page']::after {
+    right: -7px;
+  }
+
+  .rail__account {
+    width: 66px;
+  }
+
+  .titlebar__version {
+    display: none;
+  }
+
+  .page-head {
+    padding-top: 30px;
+  }
+
+  .settings-layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 30px;
+  }
+}
+
+@media (max-width: 980px) {
+  :root {
+    --gutter: 22px;
+    --rail-width: 72px;
+  }
+
+  .rail__item {
+    width: 60px;
+    height: 56px;
+  }
+
+  .rail__item[aria-current='page']::after {
+    right: -6px;
+  }
+
+  .rail__account {
+    width: 60px;
+  }
+
+  .titlebar__status {
+    display: none;
+  }
+
+  .game-grid--continue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-grid--discover {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-grid--store {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero__cover {
+    display: none;
+  }
+
+  .home-hero--recent .home-hero__content {
+    max-width: 100%;
+  }
+
+  .download-panel {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .download-panel__cover {
+    width: 160px;
+  }
+
+  .settings-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .settings-nav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .settings-nav button {
+    margin-left: 0;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .settings-nav button[aria-current='page'] {
+    border-left-color: transparent;
+    border-bottom-color: var(--signal);
+    background: linear-gradient(180deg, transparent, rgba(217, 217, 217, 0.07));
+  }
+}
+
+@media (max-width: 860px) {
+  .app-body {
+    flex-direction: column;
+  }
+
+  .rail {
+    order: 2;
+    width: 100%;
+    height: 66px;
+    flex: 0 0 66px;
+    flex-direction: row;
+    border-top: 1px solid var(--line-soft);
+    border-right: 0;
+    background: rgba(19, 16, 16, 0.97);
+    padding: 0 6px;
+  }
+
+  .rail__brand,
+  .rail__account-label {
+    display: none;
+  }
+
+  .rail__nav {
+    height: 100%;
+    flex: 1;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .rail__item {
+    width: auto;
+    height: 100%;
+    flex: 1;
+    gap: 4px;
+  }
+
+  .rail__item span {
+    font-size: 9px;
+  }
+
+  .rail__item[aria-current='page'] {
+    background: rgba(217, 217, 217, 0.08);
+    box-shadow: inset 0 -2px 0 var(--signal);
+  }
+
+  .rail__item[aria-current='page']::after {
+    display: none;
+  }
+
+  .rail__account {
+    width: 56px;
+    height: 100%;
+    margin: 0 0 0 6px;
+    padding: 0;
+    border-top: 0;
+    justify-content: center;
+  }
+
+  .rail__avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .main {
+    order: 1;
+  }
+
+  .home-hero {
+    height: 440px;
+  }
+
+  .home-hero__content {
+    padding: 30px var(--gutter) 34px;
+  }
+
+  .home-hero h1 {
+    font-size: 72px;
+  }
+
+  .account-banner {
+    flex-wrap: wrap;
+  }
+
+  .account-banner .btn {
+    width: 100%;
+  }
+
+  .game-row {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .game-row__cover {
+    width: 76px;
+  }
+
+  .game-row__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-bottom: 4px;
+  }
+
+  .game-row__title {
+    font-size: 24px;
+  }
+
+  .download-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .download-panel__cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .downloads-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .page-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .page-head__aside {
+    padding-bottom: 0;
+    text-align: left;
+  }
+
+  .auth-modal {
+    padding: 26px 24px 22px;
+  }
+
+  .modal-backdrop {
+    padding: 16px;
+  }
+
+  .toast {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --gutter: 18px;
+  }
+
+  .titlebar__page,
+  .titlebar__brand > span {
+    display: none;
+  }
+
+  .titlebar__drag {
+    padding-left: 0;
+  }
+
+  .game-grid--continue,
+  .game-grid--discover,
+  .game-grid--store {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero {
+    height: 390px;
+  }
+
+  .home-hero h1 {
+    font-size: 56px;
+  }
+
+  .home-hero__tagline {
+    font-size: 13.5px;
+  }
+
+  .home-hero__meta {
+    gap: 6px 14px;
+  }
+
+  .account-banner {
+    padding: 16px;
+  }
+
+  .account-banner h2 {
+    font-size: 23px;
+  }
+
+  .shelf__head h2 {
+    font-size: 23px;
+  }
+
+  .page-head h1 {
+    font-size: 42px;
+  }
+
+  .settings-layout {
+    padding-top: 22px;
+  }
+
+  .account-card {
+    flex-direction: column;
+  }
+
+  .account-card__ms {
+    width: 56px;
+    height: 56px;
+  }
+
+  .account-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .game-modal__content h2 {
+    font-size: 40px;
+  }
+
+  .auth-modal h2 {
+    font-size: 38px;
+  }
+
+  .auth-modal__head {
+    margin-bottom: 20px;
+  }
+
+  .auth-benefits {
+    gap: 10px;
+  }
+
+  .download-panel {
+    padding: 16px;
+  }
+
+  .download-panel h2 {
+    font-size: 30px;
+  }
+
+  .download-panel__head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 500px) {
+  .game-grid--continue,
+  .game-grid--discover,
+  .game-grid--store {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero {
+    height: 360px;
+  }
+
+  .home-hero h1 {
+    font-size: 48px;
+  }
+
+  .home-hero__content {
+    padding-bottom: 26px;
+  }
+
+  .filter-chip {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 10.5px;
+  }
+
+  .window-control {
+    width: 40px;
+  }
+
+  .rail__item span {
+    font-size: 8px;
+  }
+
+  .game-modal__facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}

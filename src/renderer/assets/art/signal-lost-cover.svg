@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Un astronauta frente a los monitores muertos de una estación de radio abandonada">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#040a0d"/>
+      <stop offset=".45" stop-color="#08171a"/>
+      <stop offset="1" stop-color="#03090b"/>
+    </linearGradient>
+    <radialGradient id="portal" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#b8d8d6"/>
+      <stop offset=".65" stop-color="#3f7578"/>
+      <stop offset="1" stop-color="#08191c"/>
+    </radialGradient>
+    <radialGradient id="beacon" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ff8a6e" stop-opacity=".95"/>
+      <stop offset=".3" stop-color="#ff5d49" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#ff4a36" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="redWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5c47" stop-opacity=".25"/>
+      <stop offset=".5" stop-color="#ff5c47" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#ff5c47" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1b1d"/>
+      <stop offset="1" stop-color="#020709"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".48" cy=".45" r=".75">
+      <stop offset=".4" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#000" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".9"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6f0e9" stop-opacity=".95"/>
+      <stop offset=".4" stop-color="#7faeb3" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#142d31" stop-opacity=".9"/>
+    </linearGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .7  0 0 0 0 .8  0 0 0 0 .8  0 0 0 .065 0"/>
+    </filter>
+    <filter id="glowBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="smallBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#room)"/>
+
+  <!-- wall panels -->
+  <g stroke="#12282b" stroke-width="2" opacity=".6" fill="none">
+    <path d="M0 140 L1024 140"/>
+    <path d="M0 390 L1024 390"/>
+    <path d="M0 640 L1024 640"/>
+    <path d="M120 0 L120 760"/>
+    <path d="M880 0 L880 760"/>
+    <path d="M620 0 L620 390"/>
+  </g>
+
+  <!-- viewport -->
+  <g>
+    <circle cx="654" cy="282" r="238" fill="#0a1b1e"/>
+    <circle cx="654" cy="282" r="216" fill="url(#portal)" opacity=".85"/>
+    <circle cx="654" cy="282" r="216" fill="#071518" opacity=".55"/>
+    <g fill="#e8f4ec" opacity=".85">
+      <circle cx="575" cy="186" r="1.6"/>
+      <circle cx="735" cy="164" r="2.2"/>
+      <circle cx="790" cy="260" r="1.2"/>
+      <circle cx="560" cy="300" r="1.1"/>
+      <circle cx="686" cy="368" r="1.7"/>
+      <circle cx="740" cy="330" r="1"/>
+      <circle cx="610" cy="356" r="1.4"/>
+      <circle cx="808" cy="352" r="1.5"/>
+    </g>
+    <circle cx="694" cy="330" r="78" fill="#1a3c40"/>
+    <path d="M694 252 Q740 330 694 408 Q648 330 694 252 Z" fill="#35696b" opacity=".8"/>
+    <ellipse cx="694" cy="330" rx="140" ry="28" fill="none" stroke="#7ba8a4" stroke-width="2" opacity=".4" transform="rotate(-18 694 330)"/>
+    <circle cx="654" cy="282" r="238" fill="none" stroke="#264d50" stroke-width="16"/>
+    <circle cx="654" cy="282" r="246" fill="none" stroke="#09191b" stroke-width="6"/>
+    <!-- window bolts -->
+    <g fill="#306064">
+      <circle cx="654" cy="44" r="4"/>
+      <circle cx="654" cy="520" r="4"/>
+      <circle cx="416" cy="282" r="4"/>
+      <circle cx="892" cy="282" r="4"/>
+    </g>
+  </g>
+
+  <!-- beacon -->
+  <circle cx="238" cy="214" r="230" fill="url(#beacon)"/>
+  <circle cx="238" cy="214" r="30" fill="#ff7b62" opacity=".9"/>
+  <circle cx="238" cy="214" r="16" fill="#ffd3b8"/>
+  <circle cx="238" cy="214" r="30" fill="none" stroke="#ff9f83" stroke-width="3" opacity=".8"/>
+  <circle cx="238" cy="214" r="74" fill="none" stroke="#ff6c54" stroke-width="2" opacity=".4"/>
+  <circle cx="238" cy="214" r="118" fill="none" stroke="#ff6c54" stroke-width="1.5" opacity=".22"/>
+  <path d="M250 214 L1024 540 L1024 1024 L0 1024 L0 650 Z" fill="url(#redWash)"/>
+
+  <!-- cables -->
+  <g stroke="#173235" fill="none" stroke-width="4" opacity=".8">
+    <path d="M0 470 Q180 430 330 500 Q400 530 430 610"/>
+    <path d="M1024 470 Q900 450 820 520 Q780 550 770 630"/>
+    <path d="M340 0 Q380 160 330 330"/>
+  </g>
+
+  <!-- monitor bank -->
+  <g>
+    <rect x="82" y="520" width="860" height="300" rx="6" fill="#071113" stroke="#1a3436" stroke-width="4"/>
+    <g fill="#0a181a" stroke="#224246" stroke-width="2">
+      <rect x="104" y="542" width="240" height="116" rx="3"/>
+      <rect x="358" y="542" width="240" height="116" rx="3"/>
+      <rect x="612" y="542" width="308" height="116" rx="3"/>
+      <rect x="104" y="676" width="350" height="122" rx="3"/>
+      <rect x="468" y="676" width="220" height="122" rx="3"/>
+      <rect x="702" y="676" width="218" height="122" rx="3"/>
+    </g>
+    <!-- static / dead displays -->
+    <g opacity=".6">
+      <g stroke="#4e7f82" stroke-width="1.5">
+        <path d="M120 570 L320 570"/>
+        <path d="M120 594 L292 594"/>
+        <path d="M120 618 L330 618"/>
+        <path d="M376 566 L580 566"/>
+        <path d="M376 588 L540 588"/>
+        <path d="M376 612 L590 612"/>
+        <path d="M380 628 L500 628"/>
+        <path d="M630 570 L900 570"/>
+        <path d="M630 594 L860 594"/>
+        <path d="M630 618 L910 618"/>
+        <path d="M630 642 L790 642"/>
+      </g>
+      <g stroke="#326064" stroke-width="1">
+        <path d="M122 698 L438 698"/>
+        <path d="M122 722 L390 722"/>
+        <path d="M122 746 L430 746"/>
+        <path d="M122 770 L350 770"/>
+        <path d="M486 698 L668 698"/>
+        <path d="M486 726 L640 726"/>
+        <path d="M486 754 L670 754"/>
+        <path d="M720 698 L902 698"/>
+        <path d="M720 730 L880 730"/>
+        <path d="M720 762 L900 762"/>
+      </g>
+    </g>
+    <!-- one live red display -->
+    <rect x="612" y="542" width="308" height="116" rx="3" fill="#2c0b09" opacity=".55"/>
+    <path d="M640 590 L680 570 L720 610 L760 566 L800 604 L840 576 L880 616" fill="none" stroke="#ff8b73" stroke-width="3" opacity=".8"/>
+    <circle cx="890" cy="560" r="4" fill="#ff6d55"/>
+    <rect x="348" y="352" width="160" height="92" rx="4" fill="#081316" stroke="#244346" stroke-width="3"/>
+    <path d="M364 420 L392 392 L418 412 L450 378 L484 414" fill="none" stroke="#7aa7a4" stroke-width="2" opacity=".55"/>
+
+    <!-- consoles -->
+    <rect x="80" y="806" width="420" height="48" rx="4" fill="#0a1719" stroke="#1d3538" stroke-width="2"/>
+    <g fill="#2f5b5e">
+      <circle cx="112" cy="830" r="5"/>
+      <circle cx="136" cy="830" r="5"/>
+      <circle cx="160" cy="830" r="5"/>
+    </g>
+    <g fill="none" stroke="#315b5e" stroke-width="3">
+      <path d="M200 822 L420 822"/>
+      <path d="M200 836 L380 836"/>
+    </g>
+  </g>
+
+  <!-- floor -->
+  <path d="M0 840 L1024 840 L1024 1024 L0 1024 Z" fill="url(#floor)"/>
+  <g stroke="#1b3b3d" stroke-width="1.5" opacity=".4">
+    <path d="M-300 1024 L512 840"/>
+    <path d="M0 1024 L512 840"/>
+    <path d="M300 1024 L512 840"/>
+    <path d="M700 1024 L512 840"/>
+    <path d="M1024 1024 L512 840"/>
+    <path d="M1324 1024 L512 840"/>
+    <path d="M0 900 L1024 900"/>
+    <path d="M0 960 L1024 960"/>
+  </g>
+
+  <!-- astronaut -->
+  <g transform="translate(310 720)">
+    <ellipse cx="10" cy="300" rx="120" ry="18" fill="#000" opacity=".55" filter="url(#smallBlur)"/>
+    <!-- backpack -->
+    <rect x="-56" y="30" width="86" height="170" rx="18" fill="#132a2c" stroke="#2f5a5b" stroke-width="3"/>
+    <path d="M-44 52 L18 52" stroke="#3f7474" stroke-width="3" opacity=".6"/>
+    <!-- legs -->
+    <path d="M-42 220 L-58 306 L-18 306 L-6 226 Z" fill="#0d1b1d"/>
+    <path d="M52 220 L44 306 L84 306 L88 224 Z" fill="#0d1b1d"/>
+    <path d="M-62 306 L-8 306 L-12 322 L-72 322 Z" fill="#264547"/>
+    <path d="M40 306 L92 306 L96 322 L36 322 Z" fill="#264547"/>
+    <!-- suit -->
+    <path d="M-58 66 Q0 30 62 66 L72 212 Q0 246 -66 212 Z" fill="#254746" stroke="#3d6b69" stroke-width="3"/>
+    <path d="M-52 82 Q0 52 56 82" fill="none" stroke="#497775" stroke-width="2" opacity=".6"/>
+    <rect x="-10" y="112" width="44" height="28" rx="5" fill="#17393a" stroke="#4b7f7b" stroke-width="2"/>
+    <circle cx="12" cy="126" r="5" fill="#ff7f66"/>
+    <path d="M-46 160 L-84 196" stroke="#3b6b69" stroke-width="16" stroke-linecap="round"/>
+    <path d="M58 158 L98 180" stroke="#3b6b69" stroke-width="16" stroke-linecap="round"/>
+    <path d="M-82 194 L-92 224" stroke="#204443" stroke-width="12" stroke-linecap="round"/>
+    <path d="M96 178 L112 208" stroke="#204443" stroke-width="12" stroke-linecap="round"/>
+    <!-- helmet -->
+    <circle cx="6" cy="36" r="58" fill="#1e3d3d" stroke="#5c8b87" stroke-width="4"/>
+    <path d="M-38 34 Q4 -34 50 32 Q30 66 6 66 Q-24 66 -38 34 Z" fill="url(#visor)"/>
+    <path d="M-24 24 Q4 -12 32 22" fill="none" stroke="#eef7ee" stroke-width="3" opacity=".55"/>
+    <circle cx="-2" cy="42" r="18" fill="#0d2022" opacity=".65"/>
+    <!-- red rim light -->
+    <path d="M-52 30 Q-44 -14 6 -22" fill="none" stroke="#ff805f" stroke-width="4" opacity=".7"/>
+    <path d="M-64 90 Q-60 170 -56 210" fill="none" stroke="#ff6f55" stroke-width="3" opacity=".45"/>
+    <path d="M-44 228 L-52 300" fill="none" stroke="#ff6f55" stroke-width="2" opacity=".4"/>
+    <!-- antenna -->
+    <path d="M44 0 L58 -32" stroke="#5f8d89" stroke-width="2"/>
+    <circle cx="59" cy="-35" r="3" fill="#ff7e61"/>
+  </g>
+
+  <!-- dust/flicker -->
+  <g fill="#cdded6">
+    <circle cx="150" cy="520" r="1.2" opacity=".35"/>
+    <circle cx="480" cy="480" r="1.6" opacity=".3"/>
+    <circle cx="890" cy="760" r="1.1" opacity=".3"/>
+    <circle cx="312" cy="596" r="1.4" opacity=".3"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".85"/>
+</svg>

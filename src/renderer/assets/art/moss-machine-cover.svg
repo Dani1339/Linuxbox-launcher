@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Un pequeño robot jardinero entre helechos gigantes en un invernadero iluminado por el sol">
+  <defs>
+    <linearGradient id="air" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4e8c9"/>
+      <stop offset=".42" stop-color="#d9d9a9"/>
+      <stop offset=".75" stop-color="#a9bf8e"/>
+      <stop offset="1" stop-color="#5d7c58"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6d8" stop-opacity=".98"/>
+      <stop offset=".55" stop-color="#f4dca6" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e9c88f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#fff8dd" stop-opacity=".5"/>
+      <stop offset=".7" stop-color="#f5e5b9" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#ecd9ac" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e5a37"/>
+      <stop offset=".55" stop-color="#447a49"/>
+      <stop offset="1" stop-color="#1c3f2b"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fa65d"/>
+      <stop offset=".55" stop-color="#5c8d4d"/>
+      <stop offset="1" stop-color="#2c5538"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7ddbd"/>
+      <stop offset=".55" stop-color="#cdbf98"/>
+      <stop offset="1" stop-color="#9d8d68"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".42" cy=".38" r=".62">
+      <stop offset="0" stop-color="#f8f2cd"/>
+      <stop offset=".35" stop-color="#d8b85d"/>
+      <stop offset=".7" stop-color="#7a5a24"/>
+      <stop offset="1" stop-color="#241d10"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".72">
+      <stop offset=".45" stop-color="#1a2414" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#16200f" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#0d140a" stop-opacity=".65"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 .6  0 0 0 .055 0"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#air)"/>
+  <circle cx="690" cy="180" r="260" fill="url(#sun)"/>
+
+  <!-- glasshouse structure -->
+  <g stroke="#7e8f68" stroke-width="8" fill="none" opacity=".5">
+    <path d="M0 120 L512 0 L1024 120"/>
+    <path d="M160 0 L160 700"/>
+    <path d="M512 0 L512 640"/>
+    <path d="M864 0 L864 700"/>
+    <path d="M0 330 L1024 330"/>
+    <path d="M0 560 L1024 560"/>
+  </g>
+  <g stroke="#9eab83" stroke-width="3" fill="none" opacity=".35">
+    <path d="M0 120 L512 0 L1024 120"/>
+    <path d="M80 60 L80 1024"/>
+    <path d="M300 30 L300 1024"/>
+    <path d="M724 30 L724 1024"/>
+    <path d="M944 60 L944 1024"/>
+  </g>
+
+  <!-- light beams -->
+  <path d="M600 0 L760 0 L560 1024 L330 1024 Z" fill="url(#beam)" opacity=".8"/>
+  <path d="M780 0 L860 0 L740 900 L620 900 Z" fill="url(#beam)" opacity=".45"/>
+
+  <!-- background foliage -->
+  <g opacity=".6">
+    <path d="M0 620 Q120 480 210 560 Q150 660 0 720 Z" fill="#517a48"/>
+    <path d="M1024 580 Q910 440 810 540 Q880 640 1024 700 Z" fill="#4b7444"/>
+    <path d="M0 760 Q180 640 300 760 Q160 860 0 880 Z" fill="#3b6039"/>
+    <path d="M1024 720 Q860 610 760 740 Q900 840 1024 860 Z" fill="#365c36"/>
+  </g>
+
+  <!-- hanging vines -->
+  <g stroke="#436b3d" fill="none" stroke-width="4" opacity=".7">
+    <path d="M120 120 Q150 250 130 370 Q110 480 140 570"/>
+    <path d="M900 120 Q870 260 890 390 Q910 500 880 600"/>
+    <path d="M320 40 Q310 180 335 300"/>
+  </g>
+  <g fill="#5f8a4e" opacity=".8">
+    <ellipse cx="132" cy="250" rx="16" ry="7" transform="rotate(24 132 250)"/>
+    <ellipse cx="124" cy="380" rx="18" ry="8" transform="rotate(-18 124 380)"/>
+    <ellipse cx="888" cy="270" rx="17" ry="8" transform="rotate(-28 888 270)"/>
+    <ellipse cx="894" cy="410" rx="20" ry="8" transform="rotate(20 894 410)"/>
+  </g>
+
+  <!-- giant foreground ferns -->
+  <g>
+    <path d="M-40 1024 Q80 760 280 640 Q180 830 130 1024 Z" fill="url(#leaf)"/>
+    <path d="M50 960 Q180 760 360 690 Q230 850 190 1000 Z" fill="url(#leafLight)" opacity=".8"/>
+    <path d="M1064 1024 Q930 750 730 630 Q840 820 890 1024 Z" fill="url(#leaf)"/>
+    <path d="M960 940 Q840 750 660 690 Q790 850 820 1000 Z" fill="url(#leafLight)" opacity=".6"/>
+    <g stroke="#274b30" stroke-width="3" fill="none" opacity=".55">
+      <path d="M40 970 Q130 820 260 700"/>
+      <path d="M980 960 Q880 810 760 700"/>
+    </g>
+    <g fill="#3f6b3e" opacity=".75">
+      <ellipse cx="150" cy="790" rx="52" ry="14" transform="rotate(-38 150 790)"/>
+      <ellipse cx="210" cy="850" rx="46" ry="12" transform="rotate(-28 210 850)"/>
+      <ellipse cx="880" cy="790" rx="50" ry="14" transform="rotate(38 880 790)"/>
+      <ellipse cx="820" cy="860" rx="44" ry="12" transform="rotate(28 820 860)"/>
+    </g>
+  </g>
+
+  <!-- planter -->
+  <g>
+    <ellipse cx="512" cy="824" rx="260" ry="42" fill="#31281a" opacity=".45" filter="url(#soft)"/>
+    <path d="M310 700 L714 700 L680 840 Q512 870 344 840 Z" fill="#b76c4b"/>
+    <path d="M310 700 L714 700 L706 728 L318 728 Z" fill="#d18a64"/>
+    <path d="M330 760 Q512 780 694 760" fill="none" stroke="#8e4e34" stroke-width="5" opacity=".55"/>
+    <ellipse cx="512" cy="700" rx="202" ry="24" fill="#4a3823"/>
+    <ellipse cx="512" cy="700" rx="190" ry="18" fill="#2b2318"/>
+  </g>
+
+  <!-- robot -->
+  <g transform="translate(512 560)">
+    <!-- treads -->
+    <rect x="-132" y="304" width="264" height="58" rx="28" fill="#3c4436" stroke="#22291e" stroke-width="4"/>
+    <g fill="#68705a">
+      <circle cx="-86" cy="333" r="16"/>
+      <circle cx="-30" cy="333" r="16"/>
+      <circle cx="30" cy="333" r="16"/>
+      <circle cx="86" cy="333" r="16"/>
+    </g>
+    <g stroke="#1b2118" stroke-width="4" opacity=".7">
+      <path d="M-118 316 L-118 350"/>
+      <path d="M118 316 L118 350"/>
+    </g>
+    <!-- body -->
+    <path d="M-128 120 Q-128 54 -64 44 L64 44 Q128 54 128 120 L118 286 Q0 314 -118 286 Z" fill="url(#body)" stroke="#7b6f51" stroke-width="4"/>
+    <path d="M-118 128 Q-110 76 -58 66 L58 66 Q110 76 118 128" fill="none" stroke="#f4ecd2" stroke-width="3" opacity=".55"/>
+    <path d="M-112 196 Q0 224 112 196" fill="none" stroke="#8f815f" stroke-width="3" opacity=".55"/>
+    <!-- chest plate -->
+    <rect x="-58" y="128" width="116" height="52" rx="12" fill="#5a5b43" stroke="#3c3e2d" stroke-width="3"/>
+    <g fill="#d8c98e">
+      <circle cx="-24" cy="154" r="6"/>
+      <circle cx="0" cy="154" r="6" opacity=".55"/>
+      <circle cx="24" cy="154" r="6" opacity=".3"/>
+    </g>
+    <!-- head dome -->
+    <path d="M-88 48 Q-88 -28 0 -28 Q88 -28 88 48 L88 74 Q0 100 -88 74 Z" fill="#d8cfae" stroke="#7b6f51" stroke-width="4"/>
+    <ellipse cx="0" cy="34" rx="68" ry="52" fill="#3a3a2a"/>
+    <ellipse cx="0" cy="34" rx="58" ry="43" fill="url(#lens)"/>
+    <circle cx="-18" cy="18" r="12" fill="#fff3c9" opacity=".7"/>
+    <path d="M-50 12 Q0 -32 50 10" fill="none" stroke="#f7edcb" stroke-width="3" opacity=".6"/>
+    <circle cx="0" cy="34" r="8" fill="#2a2312" opacity=".8"/>
+    <!-- antenna -->
+    <path d="M34 -12 Q46 -48 28 -64" fill="none" stroke="#7c7254" stroke-width="3"/>
+    <circle cx="28" cy="-66" r="6" fill="#d8b85d"/>
+    <!-- arms -->
+    <path d="M-124 160 Q-190 170 -206 220 Q-210 246 -190 252" fill="none" stroke="#6f7459" stroke-width="16" stroke-linecap="round"/>
+    <path d="M124 160 Q180 150 198 118 Q204 100 190 88" fill="none" stroke="#6f7459" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="-190" cy="254" r="14" fill="#b0794e" stroke="#7f5334" stroke-width="3"/>
+    <circle cx="188" cy="84" r="14" fill="#b0794e" stroke="#7f5334" stroke-width="3"/>
+    <!-- watering can -->
+    <g transform="translate(-232 238) rotate(14)">
+      <rect x="-28" y="0" width="62" height="46" rx="10" fill="#7c8c70" stroke="#4d5b45" stroke-width="3"/>
+      <path d="M-28 14 L-62 2 L-66 14 L-32 28 Z" fill="#7c8c70" stroke="#4d5b45" stroke-width="3"/>
+      <path d="M34 14 Q58 18 56 38" fill="none" stroke="#4d5b45" stroke-width="7"/>
+      <path d="M-10 0 Q-6 -22 14 -22" fill="none" stroke="#4d5b45" stroke-width="5"/>
+    </g>
+    <!-- sprout in other hand -->
+    <g>
+      <path d="M190 70 Q190 44 208 32" fill="none" stroke="#567b42" stroke-width="3"/>
+      <path d="M204 38 Q222 22 244 30 Q228 48 204 38 Z" fill="#6a9750"/>
+      <path d="M198 46 Q178 32 160 42 Q178 58 198 46 Z" fill="#78a458"/>
+    </g>
+  </g>
+
+  <!-- water drops -->
+  <g fill="#cfe3d0" opacity=".7">
+    <circle cx="244" cy="720" r="3"/>
+    <circle cx="228" cy="744" r="2"/>
+    <circle cx="270" cy="760" r="2.4"/>
+  </g>
+
+  <!-- dust motes -->
+  <g fill="#fff2c9">
+    <circle cx="420" cy="260" r="2.2" opacity=".75"/>
+    <circle cx="500" cy="180" r="1.4" opacity=".6"/>
+    <circle cx="620" cy="310" r="2" opacity=".55"/>
+    <circle cx="720" cy="240" r="1.2" opacity=".6"/>
+    <circle cx="350" cy="380" r="1.6" opacity=".45"/>
+    <circle cx="670" cy="480" r="1.8" opacity=".4"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+  <rect width="1024" height="1024" filter="url(#noise)" opacity=".8"/>
+</svg>
